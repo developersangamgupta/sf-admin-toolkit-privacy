@@ -1,0 +1,2151 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>SF Admin Toolkit</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dev-panels.css">
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="header-top">
+        <span class="tool-name">
+          <img src="./salesforce1.png" alt="SF" class="brand-logo" />
+          SF Admin Toolkit
+        </span>
+        <span class="version">v1.5</span>
+      </div>
+
+      <div class="search-wrap">
+        <span class="s-ico"><i class="fa fa-search" aria-hidden="true"></i></span>
+        <input id="searchInput" type="text" placeholder="Search anything..." autofocus>
+      </div>
+
+      <div class="header-actions-row">
+        <span id="orgEnvPill" class="env-pill" data-tip="Shows whether your active Salesforce tab is Production (red) or Sandbox/Dev (green).">Checking org...</span>
+        <div style="display:flex;gap:4px;">
+          <button id="popupUpdateBtn" class="hdr-mini-btn" style="display:none;background:#dafbe1;color:#116329;border-color:#4ac26b;" data-tip="New extension update ready — click to reload now!">Update</button>
+          <button id="toggleThemeBtn" class="hdr-mini-btn" data-tip="Toggle Light / Dark theme across Popup and Workbench.">☾</button>
+          <button id="openCmdPaletteBtn" class="hdr-mini-btn" data-tip="Open Quick Command Palette (Ctrl+K or Cmd+K) to jump to any tool.">⌘K</button>
+          <button id="togglePopupSidebarBtn" class="hdr-mini-btn" style="display:none;" data-tip="Show or hide the menu sidebar when a panel is open.">◀</button>
+          <button id="openSidePanelBtn" class="hdr-mini-btn" data-tip="Open SF Admin Toolkit in Chrome's Side Panel so it stays open while you click Salesforce.">Side</button>
+        </div>
+      </div>
+
+      <div class="quick-shortcut-bar">
+        <button id="quickOpenEditorBtn" class="quick-chip quick-chip-primary" data-tip="Open Code Editor &amp; Local Backup IDE in a new tab (Keyboard Shortcut: Alt+Shift+E)">
+          <span class="qc-ico">&lt;/&gt;</span>
+          <span>Code Editor</span>
+        </button>
+        <button id="quickOpenSoqlBtn" class="quick-chip" data-tip="Open SOQL &amp; SOSL Query Workbench (New Tab)">SOQL</button>
+        <button id="quickOpenDeployBtn" class="quick-chip" data-tip="Open Deployment &amp; Release Hub (New Tab)">Deploy</button>
+        <button id="quickOpenAuditBtn" class="quick-chip" data-tip="Open Security &amp; Audit Center (New Tab)">Audit</button>
+      </div>
+    </div>
+
+    <div class="sidebar-scroll" id="menuTree">
+
+      <!-- SESSION & CONSOLE -->
+      <div class="parent" data-key="session">
+        <div class="parent-hd open">
+          <span class="badge">KEY</span>
+          <span class="ph-text">Session &amp; Console</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children open">
+          <div class="child" id="getSession" data-tip="View & copy your current Salesforce Session ID (SID), Org Domain, and Org ID.">Get Session ID</div>
+          <div class="child" id="openConsole" data-tip="Open the native Salesforce Developer Console in a new tab.">Developer Console</div>
+          <div class="child" id="editEnv" data-tip="Jump directly to Lightning Setup Home for the active org.">Setup Home</div>
+          <div class="child" id="devOrgSwitcherBtn" data-tip="Switch quickly between recently visited or bookmarked Production & Sandbox orgs.">Org Switcher (Saved Orgs)</div>
+        </div>
+      </div>
+
+      <!-- SLDS & LWC STUDIO -->
+      <div class="parent" data-key="slds">
+        <div class="parent-hd">
+          <span class="badge">SLDS</span>
+          <span class="ph-text">SLDS &amp; LWC Studio</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="devSldsStudioBtn" data-tip="Inspect live SLDS classes & --slds-c-* styling hooks on page, toggle LWC Debug Mode, copy SLDS icons/snippets, and read LWC/Aura source.">SLDS Inspector, Icons &amp; LWC</div>
+        </div>
+      </div>
+
+      <!-- DEVELOPER TOOLS -->
+      <div class="parent" data-key="devtools">
+        <div class="parent-hd">
+          <span class="badge">DEV</span>
+          <span class="ph-text">Developer Tools</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="devSoqlBtn" data-tip="Full-tab SOQL/SOSL editor with live field & relationship suggestions, visual WHERE builder, Query Plan, and CSV/JSON export.">SOQL &amp; SOSL Query (New Tab)</div>
+          <div class="child" id="devDataExportBtn" data-tip="Export all matching records (auto-paginated) to Excel CSV/JSON or download blank import templates.">Data Export (New Tab)</div>
+          <div class="child" id="devDataImportBtn" data-tip="Insert, Update, Upsert, or Delete CSV/JSON data with auto-mapping, type validation, and Production backup.">Data Import (New Tab)</div>
+          <div class="child" id="devDeployHubBtn" data-tip="Live Deployment Monitor (exact component & test errors), package.xml + CLI Builder, and Sandbox vs Prod Diff.">Deployment &amp; Release Hub (New Tab)</div>
+          <div class="child" id="devCodeEditorBtn" data-tip="Line-numbered Apex/LWC/Aura Code Editor, local backup snapshots, local file open, and 1-click full org .zip retrieve.">Code Editor &amp; Local Backup (New Tab)</div>
+          <div class="child" id="devSchemaBtn" data-tip="Inspect Object Fields, Validation Rules, Triggers & Record Types, and export Schema Dictionary CSV.">Schema Dictionary (New Tab)</div>
+          <div class="child" id="devAuditBtn" data-tip="Setup Audit Trail, Who Has Access? matrix, and Profile/PermissionSet CRUD comparison.">Security &amp; Audit (New Tab)</div>
+          <div class="child" id="devRecordInspectorBtn" data-tip="Show ALL fields & hidden values on the current Salesforce record with inline field editing.">Record Data (Show All Data)</div>
+          <div class="child" id="devAnonApexBtn" data-tip="Run Anonymous Apex scripts directly via Tooling API and automatically view System.debug output.">Execute Anonymous Apex</div>
+          <div class="child" id="devDebugLogsBtn" data-tip="Enable a 30-minute TraceFlag in 1 click and filter/search recent ApexLog outputs.">Debug Logs &amp; TraceFlags</div>
+          <div class="child" id="devRestExplorerBtn" data-tip="Send GET/POST/PATCH/DELETE calls to Salesforce REST APIs and copy formatted JSON or cURL.">REST API Explorer</div>
+          <div class="child" id="devApexCodeBtn" data-tip="Search Apex Classes & Triggers, read source code, and check test coverage percentages.">Apex Classes &amp; Coverage</div>
+          <div class="child" id="devLimitsJobsBtn" data-tip="Check Org Governor Limits (API, Storage, Async), AsyncApexJobs, and DeployRequests.">Limits, Jobs &amp; Deploys</div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="parent" data-key="users">
+        <div class="parent-hd">
+          <span class="badge">USR</span>
+          <span class="ph-text">Users</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="users">View All Users</div>
+          <div class="child" id="createUser">Create New User</div>
+        </div>
+      </div>
+
+      <!-- PROFILES -->
+      <div class="parent" data-key="profiles">
+        <div class="parent-hd">
+          <span class="badge">PRF</span>
+          <span class="ph-text">Profiles</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="profiles">View All Profiles</div>
+          <div class="child" id="createProfile">Create Profile</div>
+        </div>
+      </div>
+
+      <!-- AUTOMATION -->
+      <div class="parent" data-key="automation">
+        <div class="parent-hd">
+          <span class="badge">AUTO</span>
+          <span class="ph-text">Automation</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="flows">Flows</div>
+          <div class="child" id="workflowRules">Workflow Rules</div>
+          <div class="child" id="approvalProcess">Approval Processes</div>
+        </div>
+      </div>
+
+      <!-- APEX & CODE -->
+      <div class="parent" data-key="apex">
+        <div class="parent-hd">
+          <span class="badge">APEX</span>
+          <span class="ph-text">Apex &amp; Code</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="apexTest">Apex Test Execution</div>
+          <div class="child" id="staticResources">Static Resources</div>
+        </div>
+      </div>
+
+      <!-- OBJECTS & FIELDS -->
+      <div class="parent" data-key="objects">
+        <div class="parent-hd">
+          <span class="badge">OBJ</span>
+          <span class="ph-text">Objects &amp; Fields</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="allObjects">All Objects</div>
+          <div class="child" id="objectManager">Redirect To The Object Manager</div>
+        </div>
+      </div>
+
+      <!-- METADATA & CONFIG -->
+      <div class="parent" data-key="metadata">
+        <div class="parent-hd">
+          <span class="badge">META</span>
+          <span class="ph-text">Metadata &amp; Config</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="customMetadata">Custom Metadata Types</div>
+        </div>
+      </div>
+
+      <!-- INTEGRATION & API -->
+      <!-- <div class="parent" data-key="integration">
+        <div class="parent-hd">
+          <span class="badge">API</span>
+          <span class="ph-text">Integration &amp; API</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="namedCredentials">Named Credentials</div>
+          <div class="child" id="externalCredentials">External Credentials</div>
+          <div class="child" id="remoteSite">Remote Site Settings</div>
+          <div class="child" id="connectedApps">Connected Apps</div>
+          <div class="child" id="authProviders">Auth. Providers</div>
+          <div class="child" id="platformEvents">Platform Events</div>
+          <div class="child" id="eventRelayConfig">Event Relay Configs</div>
+          <div class="child" id="apiUsage">API Usage &amp; Limits</div>
+          <div class="child" id="restExplorer">REST Explorer (Workbench)</div>
+        </div>
+      </div> -->
+
+      <!-- PERMISSION SETS -->
+      <div class="parent" data-key="perms">
+        <div class="parent-hd">
+          <span class="badge">PRM</span>
+          <span class="ph-text">Permission Sets</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="permissionSets">View All Perm Sets</div>
+          <div class="child" id="permSetGroups">Perm Set Groups</div>
+          <div class="child" id="customPerms2">Custom Permissions</div>
+        </div>
+      </div>
+
+      <!-- ROLES & GROUPS -->
+      <!-- <div class="parent" data-key="roles">
+        <div class="parent-hd">
+          <span class="badge">ROL</span>
+          <span class="ph-text">Roles &amp; Groups</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="roles">Roles</div>
+          <div class="child" id="publicGroups">Public Groups</div>
+          <div class="child" id="queues">Queues</div>
+        </div>
+      </div> -->
+
+      <!-- TERRITORY MANAGEMENT -->
+      <!-- <div class="parent" data-key="territory">
+        <div class="parent-hd">
+          <span class="badge">TER</span>
+          <span class="ph-text">Territory Management</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="territoryModels">Territory Models</div>
+          <div class="child" id="territorySettings">Territory Settings</div>
+          <div class="child" id="territoryTypes">Territory Types</div>
+        </div>
+      </div> -->
+
+      <!-- SECURITY -->
+      <!-- <div class="parent" data-key="security">
+        <div class="parent-hd">
+          <span class="badge">SEC</span>
+          <span class="ph-text">Security</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="sharingSettings">Sharing Settings</div>
+          <div class="child" id="sessionSettings">Session Settings</div>
+          <div class="child" id="passwordPolicies">Password Policies</div>
+          <div class="child" id="mfaSettings">MFA / Identity Verification</div>
+          <div class="child" id="trustedUrls">Trusted URLs (CSP)</div>
+          <div class="child" id="healthCheck">Security Health Check</div>
+          <div class="child" id="certKeyMgmt">Certificate &amp; Key Mgmt</div>
+        </div>
+      </div> -->
+
+      <!-- DEPLOYMENT -->
+      <!-- <div class="parent" data-key="deployment">
+        <div class="parent-hd">
+          <span class="badge">DEP</span>
+          <span class="ph-text">Deployment</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="deploymentStatus">Deployment Status</div>
+          <div class="child" id="changesets">Outbound Change Sets</div>
+          <div class="child" id="inboundChangesets">Inbound Change Sets</div>
+          <div class="child" id="installedPackages">Installed Packages</div>
+          <div class="child" id="sandboxes">Sandboxes</div>
+        </div>
+      </div> -->
+
+      <!-- DATA MANAGEMENT -->
+      <!-- <div class="parent" data-key="data">
+        <div class="parent-hd">
+          <span class="badge">DATA</span>
+          <span class="ph-text">Data Management</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="dataImport">Data Import Wizard</div>
+          <div class="child" id="dataExport">Data Export</div>
+          <div class="child" id="massDelete">Mass Delete Records</div>
+          <div class="child" id="dataStorage">Data &amp; File Storage</div>
+          <div class="child" id="duplicateRules">Duplicate Rules</div>
+          <div class="child" id="matchingRules">Matching Rules</div>
+          <div class="child" id="fieldHistory">Field History Tracking</div>
+        </div>
+      </div> -->
+
+      <!-- UI & EXPERIENCE -->
+      <!-- <div class="parent" data-key="ui">
+        <div class="parent-hd">
+          <span class="badge">UI</span>
+          <span class="ph-text">UI &amp; Experience</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="appManager">App Manager</div>
+          <div class="child" id="lightningApps">Lightning Apps</div>
+          <div class="child" id="tabs">Tabs</div>
+          <div class="child" id="homepageLayouts">Home Page Layouts</div>
+          <div class="child" id="flexipages">Lightning Pages (Flexipages)</div>
+          <div class="child" id="themesAndBranding">Themes &amp; Branding</div>
+          <div class="child" id="myDomain">My Domain</div>
+          <div class="child" id="compactLayouts">Compact Layouts</div>
+          <div class="child" id="listViews">List View Settings</div>
+        </div>
+      </div> -->
+
+      <!-- EMAIL & MESSAGING -->
+      <!-- <div class="parent" data-key="messaging">
+        <div class="parent-hd">
+          <span class="badge">MSG</span>
+          <span class="ph-text">Email &amp; Messaging</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="emailTemplates">Email Templates</div>
+          <div class="child" id="emailDeliverability">Email Deliverability</div>
+          <div class="child" id="emailFooters">Email Footers</div>
+          <div class="child" id="notifBuilder">Notification Builder</div>
+          <div class="child" id="caseComment">Case Comment Templates</div>
+        </div>
+      </div> -->
+
+      <!-- MONITORING & LOGS -->
+      <!-- <div class="parent" data-key="monitoring">
+        <div class="parent-hd">
+          <span class="badge">LOG</span>
+          <span class="ph-text">Monitoring &amp; Logs</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="eventMonitoring">Event Monitoring</div>
+          <div class="child" id="setupAuditTrail">Setup Audit Trail</div>
+          <div class="child" id="apexJobs">Apex Jobs</div>
+          <div class="child" id="asyncApexJobs">Async Apex Jobs</div>
+          <div class="child" id="optimizer">Salesforce Optimizer</div>
+        </div>
+      </div> -->
+
+      <!-- COMMUNITY / EXPERIENCE CLOUD -->
+      <!-- <div class="parent" data-key="community">
+        <div class="parent-hd">
+          <span class="badge">EXP</span>
+          <span class="ph-text">Experience Cloud</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="allSites">All Sites</div>
+          <div class="child" id="createSite">Create New Site</div>
+          <div class="child" id="siteBuilder">Experience Builder</div>
+          <div class="child" id="siteSettings">Site Settings</div>
+          <div class="child" id="siteAdministration">Site Administration</div>
+          <div class="child" id="siteMembers">Manage Members</div>
+          <div class="child" id="siteModeration">Moderation Rules</div>
+          <div class="child" id="siteModerationCriteria">Moderation Criteria</div>
+          <div class="child" id="siteTopics">Navigational Topics</div>
+          <div class="child" id="siteReputations">Reputation Levels</div>
+          <div class="child" id="siteEmailTemplates">Comm. Email Templates</div>
+          <div class="child" id="siteLogin">Login &amp; Registration</div>
+          <div class="child" id="siteDomains">Custom Domains</div>
+          <div class="child" id="digitalExperiences">Digital Experiences</div>
+          <div class="child" id="networkSettings">Networks Settings</div>
+        </div>
+      </div> -->
+
+      <!-- ORG & LICENSING -->
+      <!-- <div class="parent" data-key="org">
+        <div class="parent-hd">
+          <span class="badge">ORG</span>
+          <span class="ph-text">Org &amp; Licensing</span>
+          <i class="fa fa-angle-down arr"></i>
+        </div>
+        <div class="children">
+          <div class="child" id="companyInfo">Company Information</div>
+          <div class="child" id="licenseTypes">Feature Licenses</div>
+          <div class="child" id="limits">Governor Limits</div>
+          <div class="child" id="releaseUpdates">Release Updates</div>
+          <div class="child" id="criticalUpdates">Critical Updates</div>
+          <div class="child" id="feedbackSettings">In-App Feedback</div>
+        </div>
+      </div> -->
+
+    </div><!-- /sidebar-scroll -->
+
+    <div class="sidebar-footer">
+      <span class="footer-credit">By Sangam Gupta</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/sangam-gupta-b83848265" target="_blank" rel="noopener noreferrer" data-tip="LinkedIn">in</a>
+        <a href="https://www.facebook.com/share/1B4YBrXaJV/" target="_blank" rel="noopener noreferrer" data-tip="Facebook">fb</a>
+        <a href="https://x.com/SSangam586732" target="_blank" rel="noopener noreferrer" data-tip="X (Twitter)">X</a>
+        <a href="mailto:developersangamgupta@gmail.com" target="_blank" rel="noopener noreferrer" data-tip="Email Developer">@</a>
+        <a href="https://www.instagram.com/_sangam__gupta?igsh=OG01d3c2Y2djM3k0" target="_blank" rel="noopener noreferrer" data-tip="Instagram">IG</a>
+      </div>
+    </div>
+  </div><!-- /sidebar -->
+
+  <!-- SIDE PANEL BACK BAR (visible only in side-panel expanded view) -->
+  <div id="sidePanelBackBar" class="sidepanel-back-bar">
+    <button id="sidePanelBackBtn" class="hdr-mini-btn">← Back to Menu</button>
+    <span style="font-size:11px;color:#57606a;font-weight:600;">SF Admin Toolkit</span>
+  </div>
+
+  <!-- MAIN PANEL -->
+  <div class="main" id="mainPanel">
+
+    <div class="main-title">Session ID</div>
+
+    <textarea id="sessionOutput" placeholder="Session ID will appear here..."></textarea>
+
+    <div class="btn-row">
+      <button class="btn-copy" id="copyBtn">Copy SID</button>
+      <button class="btn-copy" id="copyUrlBtn">Copy URL</button>
+      <button class="btn-login" id="loginBtn">Login</button>
+    </div>
+
+    <div class="info-cards">
+      <div class="card">
+        <div class="card-lbl">Org Domain</div>
+        <div class="card-val" id="orgDomain">—</div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Org ID (from SID)</div>
+        <div class="card-val" id="orgId">—</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SITES PANEL -->
+  <div class="sites-panel" id="sitesPanel">
+
+    <div class="panel-header">
+      <h4>Experience Cloud Sites</h4>
+      <button class="panel-close" id="sitesPanelClose">X</button>
+    </div>
+
+    <div id="sitesStatus" class="sites-status">
+      <div class="spinner"></div>
+      <span>Fetching sites...</span>
+    </div>
+
+    <div id="sitesCount" class="sites-count" style="display:none;"></div>
+
+    <div class="sites-list" id="sitesList"></div>
+
+  </div>
+
+  <!-- FLOWS PANEL -->
+  <div class="sites-panel" id="flowsPanel">
+
+    <div class="panel-header">
+      <h4>Flows</h4>
+      <button class="panel-close" id="flowsPanelClose">X</button>
+    </div>
+
+    <!-- Flows List View -->
+    <div id="flowsMainView" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-shrink:0;">
+        <div class="search-wrap" style="flex:1;">
+
+          <input id="flowSearchInput" type="text" placeholder="Search flows...">
+        </div>
+        <button id="createFlowBtn" class="btn-login" style="padding:8px 12px; white-space:nowrap;">Create Flow</button>
+      </div>
+
+      <div id="flowsStatus" class="sites-status">
+        <div class="spinner"></div>
+        <span>Fetching flows...</span>
+      </div>
+
+      <div id="flowsCount" class="sites-count" style="display:none;"></div>
+
+      <div class="sites-list" id="flowsList"></div>
+    </div>
+
+    <!-- Flow Detail View (Initially Hidden) -->
+    <div id="flowDetailView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToFlows" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="flowDetailTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Flow Details</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div id="flowDetailContent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ WORKFLOW RULES PANEL ════ -->
+  <div class="sites-panel" id="workflowPanel">
+
+    <div class="panel-header">
+      <h4>Workflow Rules</h4>
+      <button class="panel-close" id="workflowPanelClose">X</button>
+    </div>
+
+    <!-- Workflow List View -->
+    <div id="workflowMainView">
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button id="createWorkflowBtn" class="btn-login" style="flex:1; padding:8px;">Create Workflow Rule</button>
+      </div>
+
+      <div id="workflowStatus" class="sites-status">
+        <div class="spinner"></div>
+        <span>Fetching workflow rules...</span>
+      </div>
+
+      <div id="workflowCount" class="sites-count" style="display:none;"></div>
+
+      <div class="sites-list" id="workflowList"></div>
+    </div>
+
+  </div>
+
+  <!-- ════ APEX TEST PANEL ════ -->
+  <div class="sites-panel" id="apexTestPanel">
+
+    <div class="panel-header">
+      <h4>Apex Test Execution</h4>
+      <button class="panel-close" id="apexTestPanelClose">X</button>
+    </div>
+
+    <!-- Test Classes List View -->
+    <div id="apexTestMainView">
+      <div class="search-wrap" style="margin-bottom:14px;">
+
+        <input id="testClassSearchInput" type="text" placeholder="Search test classes...">
+      </div>
+
+      <div id="apexTestStatus" class="sites-status">
+        <div class="spinner"></div>
+        <span>Fetching test classes...</span>
+      </div>
+
+      <div id="apexTestCount" class="sites-count" style="display:none;"></div>
+
+      <div class="sites-list" id="apexTestList"></div>
+    </div>
+
+    <!-- Test Results View (Initially Hidden) -->
+    <div id="testResultsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToTestList" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="testResultsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Test Results</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div id="testResultsContent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ STATIC RESOURCES PANEL ════ -->
+  <div class="sites-panel" id="staticResourcesPanel">
+
+    <div class="panel-header">
+      <h4>Static Resources</h4>
+      <button class="panel-close" id="staticResourcesPanelClose">X</button>
+    </div>
+
+    <!-- Static Resources List View -->
+    <div id="staticResourcesMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="uploadStaticResourceBtn" class="btn-login" style="flex:1; padding:8px;">Upload Static
+            Resource</button>
+          <button id="refreshStaticResourcesBtn" class="btn-copy" style="padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="staticResourceSearchInput" type="text" placeholder="Search static resources...">
+        </div>
+
+        <div id="staticResourcesStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching static resources...</span>
+        </div>
+
+        <div id="staticResourcesCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="staticResourcesList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Upload Static Resource View -->
+    <div id="uploadStaticResourceView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToStaticResources" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 style="font-size:13px; color:#24292f; margin:0; flex:1;">Upload Static Resource</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="staticResourceName" class="form-control" placeholder="e.g., MyJavaScript">
+          </div>
+          <div class="form-group">
+            <label>Description (Optional)</label>
+            <input type="text" id="staticResourceDescription" class="form-control" placeholder="Description">
+          </div>
+          <div class="form-group">
+            <label>Cache Control</label>
+            <select id="staticResourceCacheControl" class="form-control">
+              <option value="Private">Private</option>
+              <option value="Public" selected>Public</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Content Type</label>
+            <select id="staticResourceContentType" class="form-control">
+              <option value="application/javascript">JavaScript (.js)</option>
+              <option value="text/css">CSS (.css)</option>
+              <option value="text/html">HTML (.html)</option>
+              <option value="application/json">JSON (.json)</option>
+              <option value="text/xml">XML (.xml)</option>
+              <option value="image/png">PNG Image</option>
+              <option value="image/jpeg">JPEG Image</option>
+              <option value="image/gif">GIF Image</option>
+              <option value="image/svg+xml">SVG Image</option>
+              <option value="application/zip">ZIP Archive</option>
+              <option value="application/pdf">PDF Document</option>
+              <option value="text/plain">Plain Text</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Select File</label>
+            <input type="file" id="staticResourceFile" class="form-control" style="padding:6px;">
+            <div style="font-size:10px;color:#8c959f;margin-top:4px;">Max size: 5MB</div>
+          </div>
+          <button id="submitUploadStaticResource" class="btn-login" style="margin-top:10px;">Upload</button>
+        </div>
+        <div id="uploadStaticResourceStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ CUSTOM METADATA PANEL ════ -->
+  <div class="sites-panel" id="customMetadataPanel">
+
+    <div class="panel-header">
+      <h4>Custom Metadata Types</h4>
+      <button class="panel-close" id="customMetadataPanelClose">X</button>
+    </div>
+
+    <!-- Custom Metadata List View -->
+    <div id="customMetadataMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="createCustomMetadataBtn" class="btn-login" style="flex:1; padding:8px;">Create Metadata
+            Type</button>
+          <button id="refreshCustomMetadataBtn" class="btn-copy" style="padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="customMetadataSearchInput" type="text" placeholder="Search metadata types...">
+        </div>
+
+        <div id="customMetadataStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching custom metadata types...</span>
+        </div>
+
+        <div id="customMetadataCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="customMetadataList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Create/Edit Metadata Type View -->
+    <div id="createMetadataTypeView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToMetadataList" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="metadataTypeFormTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Create Metadata Type
+        </h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label</label>
+            <input type="text" id="metadataTypeLabel" class="form-control" placeholder="e.g., My Configuration">
+          </div>
+          <div class="form-group">
+            <label>Plural Label</label>
+            <input type="text" id="metadataTypePluralLabel" class="form-control" placeholder="e.g., My Configurations">
+          </div>
+          <div class="form-group">
+            <label>Object Name (API Name)</label>
+            <input type="text" id="metadataTypeName" class="form-control" placeholder="e.g., MyConfiguration">
+            <div style="font-size:10px;color:#8c959f;margin-top:4px;">Will be suffixed with __mdt</div>
+          </div>
+          <div class="form-group">
+            <label>Description (Optional)</label>
+            <textarea id="metadataTypeDescription" class="form-control" rows="3" placeholder="Description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Visibility</label>
+            <select id="metadataTypeVisibility" class="form-control">
+              <option value="Public">Public</option>
+              <option value="Protected">Protected</option>
+            </select>
+          </div>
+          <button id="submitMetadataType" class="btn-login" style="margin-top:10px;">Create</button>
+        </div>
+        <div id="metadataTypeFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Metadata Records View -->
+    <div id="metadataRecordsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+          <button id="backToMetadataListFromRecords" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+          <h5 id="metadataRecordsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Records</h5>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="createMetadataRecordBtn" class="btn-login" style="flex:1; padding:8px;">New Record</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="metadataRecordSearchInput" type="text" placeholder="Search records...">
+        </div>
+
+        <div id="metadataRecordsStatus" class="sites-status" style="display:none;">
+          <div class="spinner"></div>
+          <span>Fetching records...</span>
+        </div>
+
+        <div id="metadataRecordsCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="metadataRecordsList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Create/Edit Metadata Record View -->
+    <div id="createMetadataRecordView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToMetadataRecords" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="metadataRecordFormTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Create Record</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form" id="metadataRecordFormFields">
+          <!-- Fields will be dynamically generated -->
+        </div>
+        <button id="submitMetadataRecord" class="btn-login" style="margin-top:10px;">Save</button>
+        <div id="metadataRecordFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ PERMISSION SETS PANEL ════ -->
+  <div class="sites-panel" id="permissionSetsPanel">
+
+    <div class="panel-header">
+      <h4>Permission Sets</h4>
+      <button class="panel-close" id="permissionSetsPanelClose">X</button>
+    </div>
+
+    <!-- Permission Sets List View -->
+    <div id="permissionSetsMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="createPermissionSetBtn" class="btn-login" style="flex:1; padding:8px;">Create Permission
+            Set</button>
+          <button id="refreshPermissionSetsBtn" class="btn-copy" style="padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+          <input id="permissionSetsSearchInput" type="text" placeholder="Search permission sets...">
+        </div>
+
+        <div id="permissionSetsStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching permission sets...</span>
+        </div>
+
+        <div id="permissionSetsCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="permissionSetsList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Create/Edit Permission Set View -->
+    <div id="createPermissionSetView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToPermissionSets" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="permissionSetFormTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Create Permission
+          Set
+        </h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label *</label>
+            <input type="text" id="permSetLabel" class="form-control" placeholder="e.g., Sales User Permissions">
+          </div>
+          <div class="form-group">
+            <label>API Name *</label>
+            <input type="text" id="permSetName" class="form-control" placeholder="e.g., Sales_User_Permissions">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="permSetDescription" class="form-control" rows="3" placeholder="Description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>License</label>
+            <select id="permSetLicense" class="form-control">
+              <option value="">-- None --</option>
+              <option value="Salesforce">Salesforce</option>
+              <option value="Salesforce Platform">Salesforce Platform</option>
+            </select>
+          </div>
+          <button id="submitPermissionSet" class="btn-login" style="margin-top:10px;">Create</button>
+        </div>
+        <div id="permissionSetFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Permission Set Details View -->
+    <div id="permissionSetDetailsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToPermissionSetsFromDetails" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="permissionSetDetailsTitle"
+          style="font-size:13px; color:#24292f; margin:0; flex:1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          Permission Set Details</h5>
+        <button id="editPermissionSetBtn" class="btn-copy" style="padding: 4px 8px; font-size: 11px;">Edit
+          Details</button>
+        <button id="deletePermissionSetBtn" class="btn-copy"
+          style="padding: 4px 8px; font-size: 11px; background: #ffeef0; color: #d1242f; border-color: #fcc;">Delete</button>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div id="permissionSetDetailsContent"></div>
+      </div>
+    </div>
+
+    <!-- Edit Permission Set View -->
+    <div id="editPermissionSetView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToPermissionSetDetails" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 style="font-size:13px; color:#24292f; margin:0; flex:1;">Edit Permission Set</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label *</label>
+            <input type="text" id="editPermSetLabel" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="editPermSetDescription" class="form-control" rows="3"></textarea>
+          </div>
+          <button id="submitEditPermissionSet" class="btn-login" style="margin-top:10px;">Save Changes</button>
+        </div>
+        <div id="editPermissionSetFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ PERMISSION SET GROUPS PANEL ════ -->
+  <div class="sites-panel" id="permSetGroupsPanel">
+
+    <div class="panel-header">
+      <h4>Permission Set Groups</h4>
+      <button class="panel-close" id="permSetGroupsPanelClose">X</button>
+    </div>
+
+    <div id="permSetGroupsMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="createPermSetGroupBtn" class="btn-login" style="flex:1; padding:8px;">Create Perm Set
+            Group</button>
+          <button id="refreshPermSetGroupsBtn" class="btn-copy" style="padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="permSetGroupsSearchInput" type="text" placeholder="Search groups...">
+        </div>
+
+        <div id="permSetGroupsStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching permission set groups...</span>
+        </div>
+
+        <div id="permSetGroupsCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="permSetGroupsList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Create/Edit Permission Set Group View -->
+    <div id="createPermSetGroupView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToPermSetGroups" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="permSetGroupFormTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Create Permission Set
+          Group</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label *</label>
+            <input type="text" id="permSetGroupLabel" class="form-control" placeholder="e.g., Sales Integration Group">
+          </div>
+          <div class="form-group">
+            <label>API Name *</label>
+            <input type="text" id="permSetGroupName" class="form-control" placeholder="e.g., Sales_Integration_Group">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="permSetGroupDescription" class="form-control" rows="3" placeholder="Description"></textarea>
+          </div>
+          <button id="submitPermissionSetGroup" class="btn-login" style="margin-top:10px;">Create</button>
+        </div>
+        <div id="permSetGroupFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Permission Set Group Details View -->
+    <div id="permSetGroupDetailsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToPermSetGroupsFromDetails" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="permSetGroupDetailsTitle"
+          style="font-size:13px; color:#24292f; margin:0; flex:1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          Group Details</h5>
+        <button id="editPermSetGroupBtn" class="btn-copy" style="padding: 4px 8px; font-size: 11px;">Edit
+          Details</button>
+        <button id="deletePermSetGroupBtn" class="btn-copy"
+          style="padding: 4px 8px; font-size: 11px; background: #ffeef0; color: #d1242f; border-color: #fcc;">Delete</button>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px; display: flex; flex-direction: column;">
+        <div
+          style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; margin-bottom: 14px; flex-shrink: 0;">
+          <div style="font-size:10px; color:#8c959f; font-weight:600; text-transform:uppercase; margin-bottom:4px;">
+            Description</div>
+          <div id="permSetGroupDetailsDesc"
+            style="font-size:12px; color:#24292f; white-space: normal; word-break: break-word;">No description.</div>
+        </div>
+
+        <div style="margin-bottom: 14px; display: flex; flex-direction: column;">
+          <h6 style="font-size:11px; font-weight:600; color:#57606a; margin-bottom:8px;">ASSIGNED PERMISSION SETS</h6>
+          <div id="psgAssignedStatus" class="sites-status" style="display:none; height: auto; padding: 10px;"></div>
+          <div id="psgAssignedList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; flex: 1;">
+          <h6 style="font-size:11px; font-weight:600; color:#57606a; margin-bottom:8px;">ADD PERMISSION SETS TO GROUP
+          </h6>
+          <div class="search-wrap" style="margin-bottom:10px; flex-shrink: 0;">
+
+            <input id="psgAvailableSearchInput" type="text" placeholder="Search available sets...">
+          </div>
+          <div id="psgAvailableStatus" class="sites-status" style="display:none; height: auto; padding: 10px;"></div>
+          <div id="psgAvailableList"
+            style="display:flex; flex-direction:column; gap:6px; overflow-y: auto; max-height: 250px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Permission Set Group View -->
+    <div id="editPermSetGroupView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToPermSetGroupDetails" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 style="font-size:13px; color:#24292f; margin:0; flex:1;">Edit Permission Set Group</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label *</label>
+            <input type="text" id="editPermSetGroupLabel" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="editPermSetGroupDescription" class="form-control" rows="3"></textarea>
+          </div>
+          <button id="submitEditPermissionSetGroup" class="btn-login" style="margin-top:10px;">Save Changes</button>
+        </div>
+        <div id="editPermSetGroupFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ CUSTOM PERMISSIONS PANEL ════ -->
+  <div class="sites-panel" id="customPermissionsPanel">
+
+    <div class="panel-header">
+      <h4>Custom Permissions</h4>
+      <button class="panel-close" id="customPermissionsPanelClose">X</button>
+    </div>
+
+    <div id="customPermissionsMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="createCustomPermissionBtn" class="btn-login" style="flex:1; padding:8px;">Create Custom
+            Permission</button>
+          <button id="refreshCustomPermissionsBtn" class="btn-copy" style="padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="customPermissionsSearchInput" type="text" placeholder="Search permissions...">
+        </div>
+
+        <div id="customPermissionsStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching custom permissions...</span>
+        </div>
+
+        <div id="customPermissionsCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="customPermissionsList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Create Custom Permission View -->
+    <div id="createCustomPermissionView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToCustomPermissions" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 style="font-size:13px; color:#24292f; margin:0; flex:1;">Create Custom Permission</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label *</label>
+            <input type="text" id="customPermLabel" class="form-control" placeholder="e.g., Approve Discounts">
+          </div>
+          <div class="form-group">
+            <label>API Name *</label>
+            <input type="text" id="customPermName" class="form-control" placeholder="e.g., Approve_Discounts">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="customPermDescription" class="form-control" rows="3" placeholder="Description"></textarea>
+          </div>
+          <button id="submitCustomPermission" class="btn-login" style="margin-top:10px;">Create</button>
+        </div>
+        <div id="customPermissionFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Custom Permission Details View -->
+    <div id="customPermissionDetailsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToCustomPermissionsFromDetails" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="customPermissionDetailsTitle"
+          style="font-size:13px; color:#24292f; margin:0; flex:1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          Custom Permission Details</h5>
+        <button id="editCustomPermBtn" class="btn-copy" style="padding: 4px 8px; font-size: 11px;">Edit Details</button>
+        <button id="deleteCustomPermBtn" class="btn-copy"
+          style="padding: 4px 8px; font-size: 11px; background: #ffeef0; color: #d1242f; border-color: #fcc;">Delete</button>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div
+          style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+          <div style="font-size:10px; color:#8c959f; font-weight:600; text-transform:uppercase; margin-bottom:4px;">API
+            Name</div>
+          <div id="customPermDetailsApiName"
+            style="font-size:12px; color:#24292f; font-family:monospace; margin-bottom:10px; word-break: break-all;">—
+          </div>
+
+          <div style="font-size:10px; color:#8c959f; font-weight:600; text-transform:uppercase; margin-bottom:4px;">
+            Description</div>
+          <div id="customPermDetailsDesc"
+            style="font-size:12px; color:#24292f; white-space: normal; word-break: break-word;">No description.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Custom Permission View -->
+    <div id="editCustomPermissionView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px; flex-shrink: 0;">
+        <button id="backToCustomPermissionDetails" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 style="font-size:13px; color:#24292f; margin:0; flex:1;">Edit Custom Permission</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Label *</label>
+            <input type="text" id="editCustomPermLabel" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="editCustomPermDescription" class="form-control" rows="3"></textarea>
+          </div>
+          <button id="submitEditCustomPermission" class="btn-login" style="margin-top:10px;">Save Changes</button>
+        </div>
+        <div id="editCustomPermissionFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sites-panel" id="rolesPanel">
+
+    <div class="panel-header">
+      <h4>Roles</h4>
+      <button class="panel-close" id="rolesPanelClose">X</button>
+    </div>
+
+    <div id="rolesMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="refreshRolesBtn" class="btn-copy" style="flex:1; padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="rolesSearchInput" type="text" placeholder="Search roles...">
+        </div>
+
+        <div id="rolesStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching roles...</span>
+        </div>
+
+        <div id="rolesCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="rolesList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+  </div>
+
+  <!-- ════ PUBLIC GROUPS PANEL ════ -->
+  <div class="sites-panel" id="publicGroupsPanel">
+
+    <div class="panel-header">
+      <h4>Public Groups</h4>
+      <button class="panel-close" id="publicGroupsPanelClose">X</button>
+    </div>
+
+    <div id="publicGroupsMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="refreshPublicGroupsBtn" class="btn-copy" style="flex:1; padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="publicGroupsSearchInput" type="text" placeholder="Search groups...">
+        </div>
+
+        <div id="publicGroupsStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching public groups...</span>
+        </div>
+
+        <div id="publicGroupsCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="publicGroupsList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+  </div>
+
+  <!-- ════ QUEUES PANEL ════ -->
+  <div class="sites-panel" id="queuesPanel">
+
+    <div class="panel-header">
+      <h4>Queues</h4>
+      <button class="panel-close" id="queuesPanelClose">X</button>
+    </div>
+
+    <div id="queuesMainView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+      <div style="flex-shrink:0;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="refreshQueuesBtn" class="btn-copy" style="flex:1; padding:8px;">Refresh</button>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:14px;">
+
+          <input id="queuesSearchInput" type="text" placeholder="Search queues...">
+        </div>
+
+        <div id="queuesStatus" class="sites-status">
+          <div class="spinner"></div>
+          <span>Fetching queues...</span>
+        </div>
+
+        <div id="queuesCount" class="sites-count" style="display:none;"></div>
+      </div>
+
+      <div class="sites-list" id="queuesList" style="flex:1; overflow-y:auto;"></div>
+    </div>
+
+  </div>
+
+  <!-- Object Panel -->
+  <div class="sites-panel" id="objectsPanel">
+
+    <div class="panel-header">
+      <h4>All Objects</h4>
+      <button class="panel-close" id="objectsPanelClose">X</button>
+    </div>
+
+    <!-- Search in Objects -->
+    <div id="objectsMainView">
+      <div class="search-wrap" style="margin-bottom: 14px;">
+
+        <input id="objectSearchInput" type="text" placeholder="Search objects...">
+      </div>
+
+      <div id="objectsStatus" class="sites-status">
+        <div class="spinner"></div>
+        <span>Fetching objects...</span>
+      </div>
+
+      <div class="sites-list" id="objectsList"></div>
+    </div>
+
+    <!-- Create Field View (Initially Hidden) -->
+    <div id="createFieldView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToObjects" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="createFieldTitle" style="font-size:13px; color:#24292f;">Create Field for Object</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>Field Type</label>
+            <select id="fieldType" class="form-control">
+              <option value="Text">Text</option>
+              <option value="Number">Number</option>
+              <option value="Checkbox">Checkbox</option>
+              <option value="Date">Date</option>
+              <option value="DateTime">DateTime</option>
+              <option value="Currency">Currency</option>
+              <option value="Email">Email</option>
+              <option value="Phone">Phone</option>
+              <option value="TextArea">Text Area</option>
+              <option value="LongTextArea">Long Text Area</option>
+              <option value="Url">URL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Field Label</label>
+            <input type="text" id="fieldLabel" class="form-control" placeholder="Enter Label">
+          </div>
+          <div class="form-group">
+            <label>Field Name</label>
+            <input type="text" id="fieldName" class="form-control" placeholder="Enter API Name">
+          </div>
+          <div id="textFields" class="form-group">
+            <label>Length</label>
+            <input type="number" id="fieldLength" class="form-control" value="255">
+          </div>
+          <button id="submitCreateField" class="btn-login" style="margin-top:10px;">Create Field</button>
+        </div>
+        <div id="formStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- All Fields View (Initially Hidden) -->
+    <div id="allFieldsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToObjectsFromFields" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="allFieldsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Object Fields</h5>
+        <button id="openCreateFieldFromFields" title="Create New Field"
+          style="background:#0969da; color:#fff; border:none; border-radius:4px; font-size:10px; padding:4px 8px; cursor:pointer; font-weight:700; white-space:nowrap;">New
+          Field</button>
+        <input type="text" id="fieldSearchInput" placeholder="Filter..."
+          style="padding:4px 6px; font-size:11px; width:70px; border:1px solid #d0d7de; border-radius:4px;">
+      </div>
+      <div id="fieldsStatus" class="empty-state"
+        style="display:none; flex-direction:column; align-items:center; margin-top:20px;"></div>
+      <div id="fieldsCount" style="font-size:11px; color:#57606a; margin-bottom:8px; display:none;"></div>
+      <div class="sites-list" id="fieldsList" style="flex:1; overflow-y:auto; padding-right:5px;"></div>
+    </div>
+
+  </div>
+
+  <!-- USERS PANEL -->
+  <div class="sites-panel" id="usersPanel">
+
+    <div class="panel-header">
+      <h4>All Users</h4>
+      <button class="panel-close" id="usersPanelClose">X</button>
+    </div>
+
+    <!-- Users List View -->
+    <div id="usersMainView">
+      <div class="search-wrap" style="margin-bottom:14px;">
+
+        <input id="userSearchInput" type="text" placeholder="Search users...">
+      </div>
+
+      <div id="usersStatus" class="sites-status">
+        <div class="spinner"></div>
+        <span>Fetching users...</span>
+      </div>
+
+      <div class="sites-list" id="usersList"></div>
+    </div>
+
+    <!-- User Detail/Edit View -->
+    <div id="userDetailView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToUsers" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="userDetailTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">User Details</h5>
+        <div id="userEditModeDiv" style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:11px; color:#57606a;">Edit Mode</span>
+          <label class="switch" style="width:30px; height:16px;">
+            <input type="checkbox" id="userEditToggle">
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="field-form">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="userFirstName" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="userLastName" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="userEmail" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="userUsername" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Profile</label>
+            <select id="userProfile" class="form-control">
+              <option value="">Loading...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="userRole" class="form-control">
+              <option value="">-- None --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="userActive" style="width:auto;">
+              <span>Active</span>
+            </label>
+          </div>
+
+          <div style="margin-top:20px; border-top:1px solid #d0d7de; padding-top:15px;">
+            <h6 style="font-size:12px; font-weight:600; color:#24292f; margin-bottom:10px;">Assigned Permissions</h6>
+            <div id="userPermissionsList" style="display:flex; flex-direction:column; gap:6px;">
+              <div class="spinner" style="width:12px; height:12px;"></div> <span
+                style="font-size:11px; color:#57606a;">Loading permissions...</span>
+            </div>
+          </div>
+
+          <div id="userEditActions" style="display:none; margin-top:20px;">
+            <button id="saveUserBtn" class="btn-login" style="width:100%;">Save Changes</button>
+          </div>
+          <button id="resetPasswordBtn" class="btn-copy" style="margin-top:8px; width:100%;">Reset Password</button>
+        </div>
+        <div id="userFormStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Permission Sets View -->
+    <div id="userPermSetsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToUserDetail" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="permSetsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Permission Sets</h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h6 style="font-size:11px; font-weight:600; color:#57606a; margin:0;">ASSIGNED PERMISSION SETS</h6>
+            <button id="bulkRemovePermSetsBtn"
+              style="padding:4px 8px; background:#ffeef0; color:#d1242f; border:1px solid #fcc; border-radius:4px; font-size:10px; font-weight:600; cursor:pointer; display:none;">
+              Remove Selected
+            </button>
+          </div>
+          <div id="assignedPermSetsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h6 style="font-size:11px; font-weight:600; color:#57606a; margin:0;">AVAILABLE PERMISSION SETS</h6>
+            <button id="bulkAssignPermSetsBtn"
+              style="padding:4px 8px; background:#dcfce7; color:#16a34a; border:1px solid #bbf7d0; border-radius:4px; font-size:10px; font-weight:600; cursor:pointer; display:none;">
+              Assign Selected
+            </button>
+          </div>
+          <div class="search-wrap" style="margin-bottom:10px;">
+
+            <input id="permSetSearchInput" type="text" placeholder="Search permission sets...">
+          </div>
+          <div id="availablePermSetsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+        <div id="permSetsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Permission Set Details View -->
+    <div id="permSetDetailsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToPermSets" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="permSetDetailsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Permission Set Details
+        </h5>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <!-- Tabs -->
+        <div class="horizontal-tabs"
+          style="display:flex; gap:4px; margin-bottom:12px; border-bottom:1px solid #d0d7de; overflow-x:auto; white-space:nowrap; padding-bottom:4px; -webkit-overflow-scrolling:touch;">
+          <button class="perm-tab active" data-tab="objects"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid #0969da; color:#0969da; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Objects</button>
+          <!-- <button class="perm-tab" data-tab="fields"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Fields (FLS)</button> -->
+          <button class="perm-tab" data-tab="apex"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Apex
+            Classes</button>
+          <button class="perm-tab" data-tab="tabs"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Tabs</button>
+          <button class="perm-tab" data-tab="recordtypes"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Record
+            Types</button>
+          <button class="perm-tab" data-tab="apps"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Apps</button>
+          <button class="perm-tab" data-tab="system"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">System
+            Perms</button>
+          <!-- <button class="perm-tab" data-tab="vf"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Visualforce
+            Pages</button> -->
+          <!-- <button class="perm-tab" data-tab="lwc"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">LWC/Aura</button> -->
+          <button class="perm-tab" data-tab="flows"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Flows</button>
+          <button class="perm-tab" data-tab="reports"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Reports
+            & Dashboards</button>
+          <button class="perm-tab" data-tab="custom"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Custom
+            Perms</button>
+          <button class="perm-tab" data-tab="api"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">API
+            Perms</button>
+          <button class="perm-tab" data-tab="connectedapps"
+            style="padding:6px 12px; background:none; border:none; border-bottom:2px solid transparent; color:#57606a; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Connected
+            Apps</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <!-- Object Permissions -->
+        <div id="objectPermsTab" class="perm-tab-content">
+          <div id="objectPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Field Permissions -->
+        <div id="fieldPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="fieldPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Apex Classes -->
+        <div id="apexPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="apexPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div id="tabPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="tabPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Record Types -->
+        <div id="recordtypePermsTab" class="perm-tab-content" style="display:none;">
+          <div id="recordtypePermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Apps -->
+        <div id="appPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="appPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- System Perms -->
+        <div id="systemPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="systemPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Visualforce Pages -->
+        <div id="vfPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="vfPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- LWC/Aura -->
+        <div id="lwcPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="lwcPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Flows -->
+        <div id="flowPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="flowPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Reports & Dashboards -->
+        <div id="reportPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="reportPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Custom Perms -->
+        <div id="customPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="customPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- API Perms -->
+        <div id="apiPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="apiPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Connected Apps -->
+        <div id="connectedappPermsTab" class="perm-tab-content" style="display:none;">
+          <div id="connectedappPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div id="permDetailsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- User Apex Actionsiew -->
+    <div id="userApexPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToUsersFromApex" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="userApexPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Apex Class Permissions
+        </h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div id="userApexPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="userApexPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- User Object Actionsiew -->
+    <div id="userObjectPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToUsersFromObject" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="userObjectPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Object Permissions
+        </h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="objectPermsSearchInput" type="text" placeholder="Search objects...">
+        </div>
+        <div id="userObjectPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="userObjectPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- User Tab Actionsiew -->
+    <div id="userTabPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToUsersFromTab" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="userTabPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Tab Permissions</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div id="userTabPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="userTabPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- User Field Actionsiew -->
+    <div id="userFieldPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToUsersFromField" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="userFieldPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Field Permissions</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="fieldPermsSearchInput" type="text" placeholder="Search fields...">
+        </div>
+        <div id="userFieldPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="userFieldPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PROFILES PANEL -->
+  <div class="sites-panel" id="profilesPanel">
+
+    <div class="panel-header">
+      <h4>All Profiles</h4>
+      <button class="panel-close" id="profilesPanelClose">X</button>
+    </div>
+
+    <!-- Profiles List View -->
+    <div id="profilesMainView">
+      <div class="search-wrap" style="margin-bottom:14px;">
+
+        <input id="profileSearchInput" type="text" placeholder="Search profiles...">
+      </div>
+
+      <div id="profilesStatus" class="sites-status">
+        <div class="spinner"></div>
+        <span>Fetching profiles...</span>
+      </div>
+
+      <div class="sites-list" id="profilesList"></div>
+    </div>
+
+    <!-- Profile Apex Actionsiew -->
+    <div id="profileApexPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromApex" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileApexPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Apex Permissions
+        </h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div id="profileApexPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="profileApexPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile Object Actionsiew -->
+    <div id="profileObjectPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromObject" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileObjectPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Object Permissions
+        </h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileObjectPermsSearchInput" type="text" placeholder="Search objects...">
+        </div>
+        <div id="profileObjectPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="profileObjectPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile Tab Actionsiew -->
+    <div id="profileTabPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromTab" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileTabPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Tab Permissions</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileTabSearchInput" type="text" placeholder="Search tabs...">
+        </div>
+        <div id="profileTabPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="profileTabPermsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile FLS Object Selection View -->
+    <div id="profileFLSObjectsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromFLSObj" class="back-btn" style="position: relative; z-index: 9999;"><i
+            class="fa fa-arrow-left"></i></button>
+        <h5 id="profileFLSObjectsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1;">Select Object for FLS
+        </h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileFLSObjectSearchInput" type="text" placeholder="Search objects...">
+        </div>
+        <div id="profileFLSObjectsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div id="profileFLSObjectsStatus" style="margin-top:10px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile FLS Fields View -->
+    <div id="profileFLSFieldsView" style="display:none; flex-direction:column; height: 100%; overflow:hidden;">
+      <div
+        style="display:flex; align-items:center; gap:8px; padding: 12px; border-bottom: 1px solid #d0d7de; background: #fff; flex-shrink:0;">
+        <button id="backToFLSObjects" class="back-btn" style="position: relative; z-index: 9999;"><i
+            class="fa fa-arrow-left"></i></button>
+        <h5 id="profileFLSFieldsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1; font-weight:700;">Field
+          Permissions</h5>
+        <div id="profileFLSStatus" style="font-size:11px;"></div>
+      </div>
+
+      <div style="flex:1; overflow:hidden; display:flex; flex-direction:column;">
+
+        <!-- Search -->
+        <div style="padding:12px; border-bottom:1px solid #d0d7de; background:#f6f8fa; flex-shrink:0;">
+          <div class="search-wrap">
+
+            <input id="profileFLSFieldSearchInput" type="text" placeholder="Search fields..." style="background:#fff;">
+          </div>
+        </div>
+
+        <!-- Sticky Table Header -->
+        <div
+          style="background:#f6f8fa; border-bottom:2px solid #d0d7de; display:flex; font-size:11px; font-weight:700; color:#57606a; flex-shrink:0;">
+          <div style="flex:1; padding:10px;">FIELD NAME</div>
+          <div style="width:65px; padding:10px; text-align:center; border-left:1px solid #d0d7de;">
+            READ<br /><input type="checkbox" id="flsAllRead" style="margin-top:4px; cursor:pointer;">
+          </div>
+          <div style="width:65px; padding:10px; text-align:center; border-left:1px solid #d0d7de;">
+            EDIT<br /><input type="checkbox" id="flsAllEdit" style="margin-top:4px; cursor:pointer;">
+          </div>
+        </div>
+
+        <!-- Scrollable Field List -->
+        <div id="profileFLSFieldsList" style="flex:1; overflow-y:auto; background:#fff;">
+          <!-- Rows will be injected here -->
+        </div>
+      </div>
+
+      <div style="padding:12px; border-top: 1px solid #d0d7de; background:#fff; flex-shrink:0;">
+        <button id="saveProfileFLSBtn" class="btn-login" style="width:100%; height:38px; font-size:13px;">Save
+          Permissions</button>
+      </div>
+    </div>
+
+    <!-- Profile Lightning Record Pages View -->
+    <div id="profileLightningPagesView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromLightningPages" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileLightningPagesTitle" style="font-size:13px; color:#24292f; margin:0; flex:1; font-weight:700;">
+          Object Permissions</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileLightningPagesSearchInput" type="text" placeholder="Search objects...">
+        </div>
+        <div id="profileLightningPagesStatus" style="font-size:11px; margin-bottom:10px;"></div>
+        <div id="profileLightningPagesList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Assign Lightning Record Page View -->
+    <div id="assignLightningPageView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToLightningPagesFromAssign" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 style="font-size:13px; color:#24292f; margin:0; flex:1; font-weight:700;">Assign Record Page</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px; padding-bottom: 20px;">
+        <div style="background:#f6f8fa; border:1px solid #d0d7de; border-radius:8px; padding:12px; margin-bottom:16px;">
+          <div style="font-size:10px; color:#8c959f; font-weight:600; text-transform:uppercase; margin-bottom:4px;">
+            Profile</div>
+          <div id="assignProfileName" style="font-size:13px; font-weight:600; color:#24292f; margin-bottom:10px;">System
+            Administrator</div>
+
+          <div style="font-size:10px; color:#8c959f; font-weight:600; text-transform:uppercase; margin-bottom:4px;">
+            Object</div>
+          <div id="assignObjectName" style="font-size:13px; font-weight:600; color:#24292f;">Account</div>
+        </div>
+
+        <div
+          style="background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.05); margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:600; color:#57606a; margin-bottom:8px;">Current Page Assignment</div>
+          <div id="currentAssignmentLabel"
+            style="font-size:14px; font-weight:700; color:#16a34a; margin-bottom:16px; background:#dcfce7; padding:10px; border-radius:6px; border:1px solid #16a34a33; display:inline-block; min-width:150px; text-align:center;">
+            Standard Salesforce Page</div>
+
+          <div style="font-size:11px; font-weight:600; color:#57606a; margin-bottom:8px;">Select Lightning Page to
+            Assign</div>
+          <select id="assignFlexiPageSelect"
+            style="width:100%; font-size:12px; padding:8px; border:1px solid #d0d7de; border-radius:6px; background:#fff; cursor:pointer; margin-bottom:16px; color:#24292f; box-shadow:inset 0 1px 2px rgba(0,0,0,0.05);"></select>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="submitAssignPageBtn" class="btn-login"
+              style="width:100%; height:36px; font-size:12px; font-weight:600; background:#0969da; border:none; border-radius:6px; color:#fff; cursor:pointer;">Assign
+              Selected Page</button>
+            <button id="submitRemoveAssignBtn"
+              style="width:100%; height:36px; font-size:12px; font-weight:600; background:#fff; border:1px solid #cf222e; border-radius:6px; color:#cf222e; cursor:pointer;">Remove
+              Page Assignment</button>
+          </div>
+        </div>
+
+        <div id="assignPageStatus" style="font-size:11px; text-align:center; padding:10px; border-radius:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile App Permissions View -->
+    <div id="profileAppPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromAppPerms" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileAppPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1; font-weight:700;">App
+          Permissions</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px; padding-bottom: 20px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileAppPermsSearchInput" type="text" placeholder="Search applications...">
+        </div>
+        <div id="profileAppPermsStatus"
+          style="font-size:11px; margin-bottom:10px; text-align:center; padding:6px; border-radius:6px;"></div>
+        <div id="profileAppPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile Record Type Access View -->
+    <div id="profileRTAccessView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromRTAccess" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileRTAccessTitle" style="font-size:13px; color:#24292f; margin:0; flex:1; font-weight:700;">Record
+          Type Access</h5>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px; padding-bottom: 20px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileRTAccessSearchInput" type="text" placeholder="Search objects or record types...">
+        </div>
+        <div id="profileRTAccessStatus" style="font-size:11px; margin-bottom:10px;"></div>
+        <div id="profileRTAccessList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Profile System Permissions View -->
+    <div id="profileSysPermsView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+        <button id="backToProfilesFromSysPerms" class="back-btn"><i class="fa fa-arrow-left"></i></button>
+        <h5 id="profileSysPermsTitle" style="font-size:13px; color:#24292f; margin:0; flex:1; font-weight:700;">System
+          Permissions</h5>
+      </div>
+      <div
+        style="display:flex; gap:1px; background:#d0d7de; border:1px solid #d0d7de; border-radius:6px; overflow:hidden; margin-bottom:12px; flex-shrink:0;">
+        <button id="saveProfileSysPermsBtn"
+          style="flex:1; padding:10px; background:#0969da; color:#fff; font-size:12px; font-weight:600; cursor:pointer; border:none; border-radius:0;">Update
+          System Permissions</button>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding-right:5px; padding-bottom: 20px;">
+        <div class="search-wrap" style="margin-bottom:10px;">
+
+          <input id="profileSysPermsSearchInput" type="text" placeholder="Search system permissions...">
+        </div>
+        <div id="profileSysPermsStatus"
+          style="font-size:11px; text-align:center; padding:10px; border-radius:6px; margin-bottom:10px;"></div>
+        <div id="profileSysPermsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ SLDS & LWC STUDIO PANEL ════ -->
+  <div class="dev-panel" id="devSldsStudioPanel">
+    <div class="panel-header">
+      <h4>SLDS &amp; LWC Studio</h4>
+      <button class="panel-close" data-dev-close>X</button>
+    </div>
+    <div class="dev-toolbar" style="margin-bottom:8px;">
+      <button class="dev-btn primary" id="launchSldsInspectorBtn">Inspect SLDS on Page</button>
+      <button class="dev-btn" id="launchApiNamesBtn" title="Show clickable API Field Name badges on Lightning Record pages">API Names on Page</button>
+      <button class="dev-btn" id="toggleEnvRibbonBtn" title="Show or hide Prod/Sandbox warning banner at top of page">Env Safety Ribbon</button>
+      <button class="dev-btn" id="toggleDebugModeBtn">LWC Debug Mode</button>
+    </div>
+    <div class="dev-tabs" style="margin-bottom:8px;">
+      <button class="dev-tab active" data-slds-tab="ref">SLDS Snippets &amp; Icons</button>
+      <button class="dev-tab" data-slds-tab="lwc">LWC / Aura / FlexiPage</button>
+    </div>
+    <div id="sldsStudioStatus" class="dev-status-msg" style="display:none;margin-bottom:8px;"></div>
+
+    <div id="sldsRefSection" class="dev-scroll" style="display:flex;">
+      <input id="sldsRefSearchInput" class="form-control" placeholder="Search SLDS snippets, hooks, or icons (e.g. grid, utility:add)...">
+      <div style="font-size:11px;font-weight:700;color:#24292f;">SLDS &amp; LWC Snippets (click to copy)</div>
+      <div id="sldsSnippetsList" class="slds-grid-cards"></div>
+      <div style="font-size:11px;font-weight:700;color:#24292f;margin-top:4px;">SLDS Icons (click to copy &lt;lightning-icon&gt;)</div>
+      <div id="sldsIconsList" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+    </div>
+
+    <div id="lwcExplorerSection" class="dev-scroll" style="display:none;">
+      <div class="dev-toolbar">
+        <input id="lwcSearchInput" class="form-control" style="flex:1;" placeholder="Filter LWC, Aura, FlexiPage...">
+        <button class="dev-btn" id="refreshLwcBtn">Refresh</button>
+      </div>
+      <div id="lwcSourceViewer" class="dev-card" style="display:none;"></div>
+      <div id="lwcExplorerList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- ════ SOQL & SOSL QUERY EDITOR PANEL ════ -->
+  <div class="dev-panel" id="devSoqlPanel">
+    <div class="panel-header">
+      <h4>SOQL &amp; SOSL Query Editor</h4>
+      <button class="panel-close" data-dev-close>X</button>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-toolbar">
+        <select id="soqlObjectSelect" class="form-control" style="flex:1;"><option value="">Pick SObject...</option></select>
+        <select id="soqlFieldSelect" class="form-control" style="flex:1;"><option value="">+ Add Field...</option></select>
+      </div>
+      <div class="dev-toolbar">
+        <select id="soqlHistorySelect" class="form-control" style="flex:1;"><option value="">Recent queries...</option></select>
+        <select id="soqlModeSelect" class="form-control" style="width:120px;">
+          <option value="soql">SOQL</option>
+          <option value="tooling">Tooling SOQL</option>
+          <option value="sosl">SOSL Search</option>
+        </select>
+      </div>
+      <textarea id="soqlQueryInput" class="dev-code" placeholder="SELECT Id, Name FROM Account LIMIT 50">SELECT Id, Name FROM Account LIMIT 25</textarea>
+      <div class="dev-toolbar">
+        <button class="dev-btn primary" id="runSoqlBtn">Run Query</button>
+        <button class="dev-btn" id="soqlLoadMoreBtn" style="display:none;">Load More</button>
+        <button class="dev-btn" id="soqlExportCsvBtn">Export CSV</button>
+        <button class="dev-btn" id="soqlCopyJsonBtn">Copy JSON</button>
+      </div>
+      <div id="soqlStatus" class="dev-status-msg" style="display:none;"></div>
+      <div id="soqlResultsWrap" class="dev-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ════ ACTIVE RECORD INSPECTOR PANEL ════ -->
+  <div class="dev-panel" id="devRecordInspectorPanel">
+    <div class="panel-header">
+      <h4>Record Data (Show All Data)</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="record">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-toolbar">
+        <input id="recordIdInput" class="form-control" style="flex:1;" placeholder="15 or 18-char Record ID">
+        <button class="dev-btn primary" id="inspectRecordBtn">Inspect</button>
+      </div>
+      <div class="dev-toolbar">
+        <input id="recordFieldSearch" class="form-control" style="flex:1;" placeholder="Filter fields or values...">
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;white-space:nowrap;">
+          <input type="checkbox" id="recordNonEmptyOnly"> Non-empty
+        </label>
+      </div>
+      <div id="recordInspectorStatus" class="dev-status-msg" style="display:none;"></div>
+      <div id="recordInspectorTableWrap" class="dev-table-wrap" style="max-height:360px;"></div>
+    </div>
+  </div>
+
+  <!-- ════ EXECUTE ANONYMOUS APEX PANEL ════ -->
+  <div class="dev-panel" id="devAnonApexPanel">
+    <div class="panel-header">
+      <h4>Execute Anonymous Apex</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="anon">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-warn-banner js-prod-warning" style="display:none;">⚠ PRODUCTION ORG DETECTED — Be careful running DML or Apex here.</div>
+      <textarea id="anonApexInput" class="dev-code" style="min-height:130px;" placeholder="System.debug('Hello from SF Dev Toolkit');&#10;List<Account> accts = [SELECT Id, Name FROM Account LIMIT 5];&#10;System.debug(accts);">System.debug('Hello from SF Dev Toolkit: ' + UserInfo.getUserName());</textarea>
+      <div class="dev-toolbar">
+        <button class="dev-btn primary" id="runAnonApexBtn">Execute Apex</button>
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="anonCaptureLogChk" checked> Capture &amp; Show Debug Log
+        </label>
+      </div>
+      <div id="anonApexStatus" class="dev-status-msg" style="display:none;"></div>
+      <pre id="anonApexOutput" class="dev-pre">Execution output will appear here...</pre>
+    </div>
+  </div>
+
+  <!-- ════ DEBUG LOGS & TRACEFLAGS PANEL ════ -->
+  <div class="dev-panel" id="devDebugLogsPanel">
+    <div class="panel-header">
+      <h4>Debug Logs &amp; TraceFlags</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="logs">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-toolbar">
+        <button class="dev-btn primary" id="enableTraceFlagBtn">Enable My TraceFlag (30m)</button>
+        <button class="dev-btn" id="refreshDebugLogsBtn">Refresh</button>
+        <button class="dev-btn danger" id="deleteAllLogsBtn">Clear Logs</button>
+      </div>
+      <div id="traceFlagSummary" style="font-size:11px;color:#57606a;"></div>
+      <div id="debugLogsStatus" class="dev-status-msg" style="display:none;"></div>
+      <div id="debugLogViewerWrap" class="dev-card" style="display:none;flex-direction:column;gap:6px;">
+        <div class="dev-toolbar">
+          <button class="dev-tab active" data-log-filter="all">All</button>
+          <button class="dev-tab" data-log-filter="debug">USER_DEBUG</button>
+          <button class="dev-tab" data-log-filter="err">Exceptions</button>
+          <button class="dev-tab" data-log-filter="soql">SOQL / Limits</button>
+        </div>
+        <input id="debugLogSearchInput" class="form-control" placeholder="Search log lines...">
+        <pre id="debugLogBodyPre" class="dev-pre" style="max-height:200px;"></pre>
+      </div>
+      <div id="debugLogsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- ════ REST API EXPLORER PANEL ════ -->
+  <div class="dev-panel" id="devRestExplorerPanel">
+    <div class="panel-header">
+      <h4>REST API Explorer</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="rest">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-warn-banner js-prod-warning" style="display:none;">⚠ PRODUCTION ORG DETECTED — Double check POST/PATCH/DELETE calls.</div>
+      <select id="restPresetSelect" class="form-control">
+        <option value="">Quick endpoint presets...</option>
+        <option value="/services/data/v59.0/limits">Org Limits (/limits)</option>
+        <option value="/services/data/v59.0/sobjects">All SObjects (/sobjects)</option>
+        <option value="/services/data/v59.0/chatter/users/me">Current User (/chatter/users/me)</option>
+        <option value="/services/data/v59.0/tooling/sobjects">Tooling SObjects (/tooling/sobjects)</option>
+        <option value="/services/data/v59.0/query?q=SELECT+Id,Name+FROM+Account+LIMIT+5">Sample Query</option>
+      </select>
+      <div class="dev-toolbar">
+        <select id="restMethodSelect" class="form-control" style="width:90px;">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+        <input id="restEndpointInput" class="form-control" style="flex:1;" value="/services/data/v59.0/limits" placeholder="/services/data/v59.0/...">
+      </div>
+      <textarea id="restBodyInput" class="dev-code" style="min-height:66px;" placeholder='Optional JSON body for POST/PATCH, e.g. {"Name": "Acme"}'></textarea>
+      <div class="dev-toolbar">
+        <button class="dev-btn primary" id="sendRestBtn">Send Request</button>
+        <button class="dev-btn" id="copyRestJsonBtn">Copy JSON</button>
+        <button class="dev-btn" id="copyRestCurlBtn">Copy cURL</button>
+      </div>
+      <div id="restStatus" class="dev-status-msg" style="display:none;"></div>
+      <pre id="restResponsePre" class="dev-pre">Response JSON will appear here...</pre>
+    </div>
+  </div>
+
+  <!-- ════ APEX CLASSES, TRIGGERS & COVERAGE PANEL ════ -->
+  <div class="dev-panel" id="devApexCodePanel">
+    <div class="panel-header">
+      <h4>Apex Classes, Triggers &amp; Coverage</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="apex">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-toolbar">
+        <button class="dev-tab active" data-apex-tab="classes">Apex Classes</button>
+        <button class="dev-tab" data-apex-tab="triggers">Apex Triggers</button>
+        <button class="dev-btn" id="refreshApexCodeBtn" style="margin-left:auto;">Refresh</button>
+      </div>
+      <input id="apexCodeSearchInput" class="form-control" placeholder="Search Apex class or trigger...">
+      <div id="apexCodeStatus" class="dev-status-msg" style="display:none;"></div>
+      <div id="apexSourceViewer" class="dev-card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="apexSourceTitle" style="font-size:12px;">Source</strong>
+          <div style="display:flex;gap:4px;">
+            <button class="dev-btn" id="copyApexSourceBtn">Copy</button>
+            <button class="dev-btn" id="closeApexSourceBtn">Hide</button>
+          </div>
+        </div>
+        <pre id="apexSourcePre" class="dev-pre"></pre>
+      </div>
+      <div id="apexCodeList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- ════ LIMITS, ASYNC JOBS & DEPLOYMENTS PANEL ════ -->
+  <div class="dev-panel" id="devLimitsJobsPanel">
+    <div class="panel-header">
+      <h4>Org Limits, Async Jobs &amp; Deploys</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="limits">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-toolbar">
+        <button class="dev-btn primary" id="refreshLimitsJobsBtn">Refresh Snapshot</button>
+      </div>
+      <div id="limitsJobsStatus" class="dev-status-msg" style="display:none;"></div>
+      <div id="limitsBarsWrap" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="asyncJobsWrap" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- ════ ORG SWITCHER PANEL ════ -->
+  <div class="dev-panel" id="devOrgSwitcherPanel">
+    <div class="panel-header">
+      <h4>Org Switcher &amp; Quick Jump</h4>
+      <div style="display:flex;gap:4px;">
+        <button class="hdr-mini-btn" data-open-full-tab="orgs" data-tip="Open Org Switcher in full tab.">Full Tab</button>
+        <button class="panel-close" data-dev-close>X</button>
+      </div>
+    </div>
+    <div class="dev-scroll">
+      <div class="dev-toolbar">
+        <input id="orgSwitcherSearchInput" class="form-control" style="flex:1;" placeholder="Search org name, alias, or URL...">
+        <button class="dev-btn" id="exportOrgsJsonBtn" data-tip="Export saved org bookmarks as JSON backup.">Export</button>
+        <button class="dev-btn" id="importOrgsJsonBtn" data-tip="Import org bookmarks from a JSON backup file.">Import</button>
+        <input type="file" id="importOrgsFileInput" accept=".json,application/json" style="display:none;">
+      </div>
+      <div class="dev-toolbar">
+        <button class="dev-tab active" data-org-env-filter="all">All</button>
+        <button class="dev-tab" data-org-env-filter="pinned">★ Pinned</button>
+        <button class="dev-tab" data-org-env-filter="prod">Prod</button>
+        <button class="dev-tab" data-org-env-filter="sandbox">Sandbox</button>
+        <button class="dev-tab" data-org-env-filter="dev">Dev</button>
+      </div>
+      <details class="dev-card">
+        <summary style="font-size:11px;font-weight:700;cursor:pointer;">+ Bookmark Custom Org URL</summary>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+          <input id="customOrgNameInput" class="form-control" placeholder="Org Alias (e.g. UAT Sandbox)">
+          <input id="customOrgUrlInput" class="form-control" placeholder="https://myorg--uat.sandbox.my.salesforce.com">
+          <div class="dev-toolbar">
+            <select id="customOrgEnvSelect" class="form-control" style="flex:1;">
+              <option value="sandbox">Sandbox</option>
+              <option value="dev">Developer Edition</option>
+              <option value="prod">Production</option>
+            </select>
+            <button class="dev-btn primary" id="addCustomOrgBtn">Save Org</button>
+          </div>
+        </div>
+      </details>
+      <div id="savedOrgsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- ════ COMMAND PALETTE MODAL (Ctrl+K / Cmd+K) ════ -->
+  <div id="cmdPaletteBackdrop" class="cmd-backdrop">
+    <div class="cmd-modal">
+      <input id="cmdPaletteInput" class="cmd-input" placeholder="Type a tool name (e.g. SOQL, SLDS, Debug Logs, Users)...">
+      <div id="cmdPaletteList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+  <script src="dev-panels.js"></script>
+</body>
+
+</html>
