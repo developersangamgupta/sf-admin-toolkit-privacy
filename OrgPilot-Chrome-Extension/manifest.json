@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "OrgPilot",
+  "version": "2.0.0",
+  "description": "Enterprise Salesforce Multi Org Manager",
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "cookies",
+    "scripting",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://*.salesforce.com/*",
+    "https://*.force.com/*",
+    "https://*.my.salesforce.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "OrgPilot"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

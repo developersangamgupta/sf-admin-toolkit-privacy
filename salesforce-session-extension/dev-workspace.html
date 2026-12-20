@@ -1,0 +1,1542 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>SF Developer &amp; SOQL Workbench</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f6f9;
+      color: #181818;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #d0d7de;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0176d3;
+    }
+    .env-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eaeef2;
+      color: #57606a;
+    }
+    .env-pill.prod { background: #ffebe9; color: #cf222e; border: 1px solid #ff818266; }
+    .env-pill.sandbox { background: #dafbe1; color: #116329; border: 1px solid #4ac26b66; }
+    .org-bar { display: flex; align-items: center; gap: 8px; }
+    .nav-tabs {
+      background: #fff;
+      border-bottom: 1px solid #d0d7de;
+      padding: 0 18px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .nav-tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #57606a;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: #0176d3; }
+    .nav-tab.active { color: #0176d3; border-bottom-color: #0176d3; }
+    .workspace {
+      flex: 1;
+      overflow: hidden;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tool-section {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tool-section.active { display: flex; }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 12px;
+      flex: 1;
+      overflow: hidden;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .ctrl {
+      padding: 7px 10px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+      outline: none;
+    }
+    .ctrl:focus { border-color: #0176d3; box-shadow: 0 0 0 3px rgba(1, 118, 211, 0.12); }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      background: #fff;
+      color: #24292f;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #0176d3; color: #0176d3; }
+    .btn.primary { background: #0176d3; border-color: #0176d3; color: #fff; }
+    .btn.primary:hover { background: #0b5cab; color: #fff; }
+    .btn.danger { background: #cf222e; border-color: #cf222e; color: #fff; }
+    .code-box {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #e6edf3;
+      resize: vertical;
+      outline: none;
+    }
+    .pre-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #0d1117;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+    .status-bar {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: #eef4ff;
+      color: #0b5cab;
+      border: 1px solid #c7d9f8;
+      display: none;
+    }
+    .status-bar.ok { background: #dafbe1; color: #116329; border-color: #4ac26b66; }
+    .status-bar.err { background: #ffebe9; color: #cf222e; border-color: #ff818266; }
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f6f8fa;
+      border-bottom: 1px solid #d0d7de;
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 1;
+    }
+    td {
+      border-bottom: 1px solid #eaeef2;
+      padding: 6px 10px;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f0f6ff; }
+    .sf-link { color: #0176d3; text-decoration: underline; cursor: pointer; font-family: monospace; }
+    .field-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-item {
+      padding: 6px 8px;
+      border: 1px solid #eaeef2;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+    .field-item:hover { border-color: #0176d3; background: #f0f6ff; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #eaeef2;
+      color: #24292f;
+    }
+    .badge.ok { background: #dafbe1; color: #116329; }
+    .badge.err { background: #ffebe9; color: #cf222e; }
+    .badge.blue { background: #ddf4ff; color: #0969da; }
+    .prod-warn {
+      background: #fff8c5;
+      border: 1px solid #d4a72c;
+      color: #7d4e00;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .drop-zone {
+      border: 2px dashed #b6c2cf;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone.dragover {
+      border-color: #0176d3;
+      background: #eef4ff;
+    }
+    .prog-bg {
+      width: 100%;
+      height: 8px;
+      background: #eaeef2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: #0176d3;
+      width: 0%;
+      transition: width 0.2s;
+    }
+    .step-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b5cab;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .soql-editor-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .soql-suggest-box {
+      position: absolute;
+      left: 10px;
+      top: 100%;
+      z-index: 50;
+      width: min(520px, 100%);
+      max-height: 240px;
+      overflow-y: auto;
+      background: #161b22;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      display: none;
+      margin-top: 2px;
+    }
+    .soql-suggest-box.open { display: block; }
+    .soql-suggest-item {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      border-bottom: 1px solid #21262d;
+    }
+    .soql-suggest-item:hover,
+    .soql-suggest-item.active {
+      background: #1f6feb;
+      color: #ffffff;
+    }
+    .soql-suggest-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .soql-suggest-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+    .soql-suggest-meta {
+      font-size: 11px;
+      color: #8b949e;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .soql-suggest-item.active .soql-suggest-meta { color: #dbeafe; }
+    .soql-kind {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #30363d;
+      color: #79c0ff;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .soql-kind.obj { color: #7ee787; }
+    .soql-kind.lookup { color: #d2a8ff; }
+    .soql-kind.val { color: #ffa657; }
+    .soql-kind.kw { color: #ff7b72; }
+    .soql-suggest-footer {
+      position: sticky;
+      bottom: 0;
+      background: #0d1117;
+      border-top: 1px solid #30363d;
+      padding: 4px 10px;
+      font-size: 10px;
+      color: #8b949e;
+    }
+    .builder-bar {
+      background: #f8fafc;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 7px 9px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .hover-tip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      max-width: 300px;
+      background: #1f2328;
+      color: #f0f6fc;
+      font-size: 11.5px;
+      line-height: 1.4;
+      padding: 6px 10px;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border: 1px solid #30363d;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .hover-tip.show { opacity: 1; }
+    .soql-hint-bar {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 5px;
+      background: #fff8c5;
+      color: #7d4e00;
+      border: 1px solid #d4a72c;
+      display: none;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9990;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(680px, 92vw);
+      max-height: 82vh;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #d0d7de;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #eaeef2; color: #0176d3; }
+    .diff-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 1px 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diff-line.add { background: #dafbe1; color: #116329; }
+    .diff-line.del { background: #ffebe9; color: #cf222e; }
+    .diff-line.same { color: #475569; }
+    .ws-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1f2328;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .ws-toast.show { opacity: 1; }
+    @media (max-width: 1020px) {
+      .split-grid {
+        grid-template-columns: 1fr !important;
+        overflow-y: auto;
+      }
+    }
+    body.dark-theme {
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    body.dark-theme .topbar,
+    body.dark-theme .nav-tabs,
+    body.dark-theme .card,
+    body.dark-theme .table-wrap,
+    body.dark-theme .modal-box {
+      background: #161b22;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+    body.dark-theme .builder-bar,
+    body.dark-theme .drop-zone,
+    body.dark-theme th {
+      background: #0d1117;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+    body.dark-theme .ctrl,
+    body.dark-theme .btn {
+      background: #0d1117;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+    body.dark-theme .btn.primary {
+      background: #0176d3;
+      border-color: #0176d3;
+      color: #fff;
+    }
+    body.dark-theme .nav-tab { color: #8b949e; }
+    body.dark-theme .nav-tab.active { color: #58a6ff; border-bottom-color: #58a6ff; }
+    body.dark-theme td,
+    body.dark-theme .field-item { border-color: #21262d; }
+    body.dark-theme tr:hover td,
+    body.dark-theme .field-item:hover { background: #13233a; }
+    body.dark-theme .diff-line.same { color: #8b949e; }
+    .ed-wrap {
+      flex: 1;
+      display: flex;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #0d1117;
+      overflow: hidden;
+      min-height: 260px;
+    }
+    .ed-gutter {
+      width: 46px;
+      padding: 10px 6px;
+      background: #161b22;
+      color: #6e7681;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      border-right: 1px solid #30363d;
+      white-space: pre;
+    }
+    .sel-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      background: #eef4ff;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .sel-bar.show { display: flex; }
+    body.dark-theme .sel-bar {
+      background: #13233a;
+      border-color: #1f6feb;
+      color: #e6edf3;
+    }
+    .id-action-menu {
+      position: fixed;
+      z-index: 9998;
+      display: none;
+      min-width: 190px;
+      background: #ffffff;
+      color: #181818;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      padding: 5px;
+    }
+    .id-action-menu.open { display: block; }
+    .id-action-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .id-action-item:hover {
+      background: #eef4ff;
+      color: #0176d3;
+    }
+    body.dark-theme .id-action-menu {
+      background: #161b22;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+    body.dark-theme .id-action-item:hover {
+      background: #13233a;
+      color: #58a6ff;
+    }
+    .tree-bundle-row {
+      padding: 6px 8px;
+      border: 1px solid #eaeef2;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      background: #fff;
+    }
+    .tree-bundle-row:hover,
+    .tree-bundle-row.expanded {
+      border-color: #93c5fd;
+      background: #f0f6ff;
+    }
+    .tree-children {
+      margin: 3px 0 6px 14px;
+      padding-left: 10px;
+      border-left: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tree-file-row {
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 11.5px;
+    }
+    .tree-file-row:hover {
+      background: #f0f6ff;
+      border-color: #bfdbfe;
+    }
+    .tree-file-row.active {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #0b5cab;
+      font-weight: 600;
+    }
+    .tree-more-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #57606a;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tree-more-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .ed-tabs-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #d0d7de;
+      min-height: 30px;
+      align-items: center;
+    }
+    .ed-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #f6f8fa;
+      color: #57606a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ed-tab.active {
+      background: #0176d3;
+      border-color: #0176d3;
+      color: #fff;
+      font-weight: 600;
+    }
+    .ed-tab-close {
+      opacity: 0.75;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+    .ed-tab-close:hover { opacity: 1; }
+    body.dark-theme .tree-bundle-row {
+      background: #161b22;
+      border-color: #30363d;
+      color: #e6edf3;
+    }
+    body.dark-theme .tree-bundle-row.expanded,
+    body.dark-theme .tree-file-row:hover {
+      background: #13233a;
+      border-color: #1f6feb;
+    }
+    body.dark-theme .tree-file-row.active {
+      background: #1f6feb;
+      color: #fff;
+    }
+    body.dark-theme .ed-tab {
+      background: #0d1117;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+    .ed-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 260px;
+      overflow: hidden;
+      background: #0d1117;
+      isolation: isolate;
+    }
+    .ed-highlight,
+    .ed-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      letter-spacing: 0;
+      word-spacing: 0;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      border: none;
+      box-sizing: border-box;
+    }
+    .ed-textarea {
+      z-index: 1;
+      background: #0d1117;
+      color: #e6edf3;
+      caret-color: #ffffff;
+      resize: none;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .ed-stage.syntax-ready .ed-textarea {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    .ed-textarea::selection {
+      background: rgba(56, 139, 253, 0.42);
+      color: transparent;
+    }
+    .ed-highlight {
+      z-index: 2;
+      pointer-events: none;
+      background: transparent;
+      color: #e6edf3;
+      scrollbar-width: none;
+    }
+    .ed-highlight::-webkit-scrollbar {
+      display: none;
+    }
+    .ed-textarea.wrap,
+    .ed-highlight.wrap {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    body.ws-sidebar-hidden .split-grid {
+      grid-template-columns: 1fr !important;
+    }
+    body.ws-sidebar-hidden .split-grid > .card:first-child {
+      display: none !important;
+    }
+    body.ws-sidebar-hidden #depSub-pkg > .card:first-child {
+      display: none !important;
+    }
+    .tok-kw { color: #ff7b72; font-weight: 600; }
+    .tok-type { color: #ffa657; }
+    .tok-fn { color: #d2a8ff; }
+    .tok-str { color: #a5d6ff; }
+    .tok-cmt { color: #8b949e; font-style: italic; }
+    .tok-num { color: #79c0ff; }
+    .tok-ann { color: #d2a8ff; }
+    .tok-tag { color: #7ee787; }
+    .tok-attr { color: #79c0ff; }
+    .tok-var { color: #79c0ff; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>SF Admin Toolkit — Developer &amp; SOQL Workbench</span>
+      <span id="wsEnvPill" class="env-pill">Detecting org...</span>
+    </div>
+    <div class="org-bar">
+      <button id="wsUpdateBannerBtn" class="btn" style="display:none;background:#dafbe1;color:#116329;border-color:#4ac26b;" data-tip="New extension update ready — click to reload and apply immediately!"></button>
+      <select id="wsOrgSelect" class="ctrl" style="min-width:260px;" data-tip="Switch between any logged-in Salesforce org tabs currently open in Chrome."></select>
+      <button id="wsRefreshOrgBtn" class="btn" data-tip="Re-scan open browser tabs for active Salesforce sessions.">Refresh Orgs</button>
+      <button id="wsToggleSidebarBtn" class="btn" data-tip="Show or hide the left sidebar panel across tools (shortcut: Ctrl+B / Cmd+B).">Hide Sidebar</button>
+      <button id="wsThemeToggleBtn" class="btn" data-tip="Toggle Light / Dark theme across Popup and Workbench.">Dark</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-ws-tab="soql" data-tip="Write SOQL/SOSL queries with live field suggestions, visual filter builder, and Query Plan.">SOQL &amp; SOSL Query</button>
+    <button class="nav-tab" data-ws-tab="export" data-tip="Export unlimited records (auto-paginated) to Excel CSV/JSON or generate blank import templates.">Data Export</button>
+    <button class="nav-tab" data-ws-tab="import" data-tip="Insert, Update, Upsert, or Delete records via CSV/JSON with auto-mapping, validation, and Prod backup.">Data Import</button>
+    <button class="nav-tab" data-ws-tab="anon" data-tip="Compile and run Anonymous Apex scripts immediately and inspect System.debug() output.">Execute Anonymous Apex</button>
+    <button class="nav-tab" data-ws-tab="logs" data-tip="Enable 30-minute TraceFlags and inspect or filter recent ApexLogs.">Debug Logs &amp; TraceFlags</button>
+    <button class="nav-tab" data-ws-tab="rest" data-tip="Test any Salesforce REST or ApexREST endpoint (GET/POST/PATCH/DELETE) with JSON output.">REST API Explorer</button>
+    <button class="nav-tab" data-ws-tab="record" data-tip="Inspect every populated and hidden field on any Salesforce record by 15/18-char ID.">Record Inspector</button>
+    <button class="nav-tab" data-ws-tab="apex" data-tip="Browse Apex Classes & Triggers source code and check test code coverage percentages.">Apex Classes &amp; Coverage</button>
+    <button class="nav-tab" data-ws-tab="schema" data-tip="Inspect Object Fields, Validation Rules, Triggers & Record Types, and export Schema Dictionary CSV.">Schema Dictionary</button>
+    <button class="nav-tab" data-ws-tab="editor" data-tip="Edit Apex/LWC/Aura/Local files with line numbers, save local backup snapshots, and download full org .zip backups.">Code Editor &amp; Backup</button>
+    <button class="nav-tab" data-ws-tab="deploy" data-tip="Monitor live Deployments & exact failures, build package.xml from recent changes, and diff Sandbox vs Production.">Deployment &amp; Release</button>
+    <button class="nav-tab" data-ws-tab="audit" data-tip="Setup Audit Trail, Who Has Access? matrix, and Profile/PermissionSet CRUD comparison.">Security &amp; Audit</button>
+    <button class="nav-tab" data-ws-tab="orgs" data-tip="Full-tab Org Switcher with Pin, Alias, Env Filter, Quick Jump, and JSON Backup/Restore.">Org Switcher</button>
+    <button class="nav-tab" data-ws-tab="limits" data-tip="Monitor daily org API/storage limits, AsyncApexJobs, and recent deployments.">Limits &amp; Async Jobs</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- 1. SOQL & SOSL -->
+    <section id="ws-soql" class="tool-section active">
+      <div class="split-grid" style="grid-template-columns:320px 1fr;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="step-title">Schema &amp; Query Helper</span>
+            <span id="wsActiveObjBadge" class="badge blue">No Object</span>
+          </div>
+          <input id="wsObjFilter" class="ctrl" placeholder="Filter SObjects (e.g. Account, Custom__c)...">
+          <select id="wsObjSelect" class="ctrl"><option value="">Loading SObjects...</option></select>
+
+          <div class="row" style="gap:4px;">
+            <button class="btn primary" data-schema-tab="fields" style="font-size:11px;padding:4px 8px;" data-tip="List all fields on the active object. Click any field to add it to SELECT.">Fields</button>
+            <button class="btn" data-schema-tab="lookups" style="font-size:11px;padding:4px 8px;" data-tip="Parent lookup relationships (e.g. Account., Owner.). Click to dot-walk parent fields.">Parent Lookups</button>
+            <button class="btn" data-schema-tab="children" style="font-size:11px;padding:4px 8px;" data-tip="Child relationships (e.g. Contacts, Opportunities). Click to insert a nested subquery.">Subqueries</button>
+            <button id="wsSelectAllFieldsBtn" class="btn" style="font-size:11px;padding:4px 8px;margin-left:auto;" data-tip="Insert the first 25 query-safe fields of this object into SELECT.">Top Fields</button>
+          </div>
+
+          <input id="wsFieldFilter" class="ctrl" placeholder="Filter fields or relationships...">
+          <div id="wsFieldList" class="field-list">
+            <div style="color:#64748b;font-size:11px;padding:8px;">Type <code>FROM Object</code> in the editor or pick an SObject above — fields &amp; suggestions update automatically!</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <select id="wsSoqlMode" class="ctrl" style="width:130px;" data-tip="Choose standard SOQL, Tooling API SOQL (for Apex/Flow/LWC metadata), or SOSL full-text search.">
+              <option value="soql">SOQL Query</option>
+              <option value="tooling">Tooling SOQL</option>
+              <option value="sosl">SOSL Search</option>
+            </select>
+            <select id="wsSoqlTemplates" class="ctrl" style="width:170px;" data-tip="Ready-made starter queries for beginners using the currently selected object.">
+              <option value="">Beginner Templates...</option>
+              <option value="recent">Recent 25 Records</option>
+              <option value="today">Created Today</option>
+              <option value="week">Modified This Week</option>
+              <option value="count">Count Records (COUNT)</option>
+              <option value="mine">My Records (OwnerId)</option>
+              <option value="fields_all">All Standard Fields</option>
+            </select>
+            <select id="wsSoqlFavorites" class="ctrl" style="width:160px;" data-tip="Load one of your starred favorite queries saved locally in Chrome.">
+              <option value="">Saved Favorites (0)...</option>
+            </select>
+            <select id="wsSoqlHistory" class="ctrl" style="flex:1;" data-tip="Re-load any of your last 25 executed queries.">
+              <option value="">Recent queries...</option>
+            </select>
+            <button id="wsSaveFavBtn" class="btn" data-tip="Bookmark the current query with a custom name for quick reuse.">★ Save</button>
+            <button id="wsExportFavsBtn" class="btn" data-tip="Export saved SOQL favorites JSON to share with your team.">Export Favs</button>
+            <button id="wsImportFavsBtn" class="btn" data-tip="Import SOQL favorites JSON from teammates.">Import Favs</button>
+            <input type="file" id="wsImportFavsInput" accept=".json,application/json" style="display:none;">
+            <button id="wsFormatSoqlBtn" class="btn" data-tip="Cleanly format SELECT, FROM, WHERE, ORDER BY, and LIMIT onto separate lines.">Format</button>
+          </div>
+
+          <!-- Beginner Visual WHERE Builder -->
+          <div class="builder-bar">
+            <span style="font-size:11px;font-weight:700;color:#0b5cab;" data-tip="Build a valid WHERE filter without memorizing SOQL quote/date rules.">Quick Filter:</span>
+            <select id="wsWhereFieldSel" class="ctrl" style="min-width:140px;padding:5px 7px;" data-tip="Pick a field from the active object to filter by."><option value="">Field...</option></select>
+            <select id="wsWhereOpSel" class="ctrl" style="width:95px;padding:5px 7px;" data-tip="Comparison operator (=, LIKE for partial text match, IN for comma-separated list).">
+              <option value="=">=</option>
+              <option value="!=">!=</option>
+              <option value="LIKE">LIKE</option>
+              <option value=">">&gt;</option>
+              <option value="<">&lt;</option>
+              <option value=">= ">&gt;=</option>
+              <option value="<= ">&lt;=</option>
+              <option value="IN">IN (...)</option>
+              <option value="= null">is NULL</option>
+              <option value="!= null">not NULL</option>
+            </select>
+            <input id="wsWhereValInput" list="wsWhereValDatalist" class="ctrl" style="flex:1;min-width:130px;padding:5px 7px;" placeholder="Value (auto-quoted)..." data-tip="Enter value (strings are auto-quoted, date literals like TODAY stay unquoted).">
+            <datalist id="wsWhereValDatalist"></datalist>
+            <button id="wsAddWhereBtn" class="btn" style="padding:5px 9px;" data-tip="Append this condition to WHERE (or create WHERE automatically before ORDER BY / LIMIT).">+ Add WHERE</button>
+            <select id="wsQuickLimitSel" class="ctrl" style="width:95px;padding:5px 7px;" data-tip="Quickly set or update the query LIMIT.">
+              <option value="">LIMIT...</option>
+              <option value="10">LIMIT 10</option>
+              <option value="25">LIMIT 25</option>
+              <option value="100">LIMIT 100</option>
+              <option value="500">LIMIT 500</option>
+              <option value="2000">LIMIT 2000</option>
+            </select>
+          </div>
+
+          <div class="soql-editor-wrap">
+            <textarea id="wsSoqlInput" class="code-box" rows="5" spellcheck="false" placeholder="Start typing SOQL... e.g. SELECT Id, Name FROM Account WHERE ... (Type to get live field suggestions!)">SELECT Id, Name, CreatedDate FROM Account ORDER BY CreatedDate DESC LIMIT 25</textarea>
+            <div id="wsSoqlSuggestBox" class="soql-suggest-box"></div>
+          </div>
+          <div id="wsSoqlHintBar" class="soql-hint-bar"></div>
+
+          <div class="row">
+            <button id="wsRunSoqlBtn" class="btn primary" data-tip="Execute the query against the selected org (shortcut: Ctrl+Enter or Cmd+Enter).">Run Query (Ctrl+Enter)</button>
+            <button id="wsExplainSoqlBtn" class="btn" data-tip="Inspect Salesforce Query Plan: shows whether an Index or TableScan is used and Relative Cost (<1 is selective).">Query Plan</button>
+            <button id="wsGenWireBtn" class="btn" data-tip="Generate ready-to-paste Apex @AuraEnabled method + LWC @wire JS from this SOQL query.">Apex + @wire</button>
+            <button id="wsLoadMoreBtn" class="btn" style="display:none;" data-tip="Fetch the next batch of records using nextRecordsUrl.">Load More</button>
+            <button id="wsExportCsvBtn" class="btn" data-tip="Download current query results as an Excel-friendly CSV file.">Export CSV</button>
+            <button id="wsExportJsonBtn" class="btn" data-tip="Download current query results as formatted JSON.">Export JSON</button>
+            <button id="wsCopyJsonBtn" class="btn" data-tip="Copy clean JSON results (without Salesforce attributes metadata) to clipboard.">Copy JSON</button>
+            <input id="wsResultFilter" class="ctrl" style="margin-left:auto;width:200px;" placeholder="Filter result rows..." data-tip="Instantly search within the returned rows below without re-running the query.">
+          </div>
+          <div id="wsSoqlStatus" class="status-bar"></div>
+          <div id="wsQueryPlanBox" class="table-wrap" style="display:none;max-height:140px;"></div>
+          <div id="wsSoqlSelectionBar" class="sel-bar">
+            <strong id="wsSoqlSelCount">0 selected</strong>
+            <button id="wsSelExportCsvBtn" class="btn" style="padding:4px 9px;font-size:11px;">Export Selected CSV</button>
+            <button id="wsSelCopyIdsBtn" class="btn" style="padding:4px 9px;font-size:11px;">Copy IDs</button>
+            <button id="wsSelCopyInBtn" class="btn" style="padding:4px 9px;font-size:11px;">Copy IN (...)</button>
+            <button id="wsSelDeleteBtn" class="btn danger" style="padding:4px 9px;font-size:11px;margin-left:auto;">Delete Selected</button>
+          </div>
+          <div id="wsSoqlTableWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1B. DATA EXPORT -->
+    <section id="ws-export" class="tool-section">
+      <div class="split-grid" style="grid-template-columns:340px 1fr;">
+        <div class="card">
+          <div class="step-title">1. Choose Object &amp; Fields</div>
+          <input id="expObjFilter" class="ctrl" placeholder="Search SObject (e.g. Account, Contact, Custom__c)...">
+          <select id="expObjSelect" class="ctrl"><option value="">Loading SObjects...</option></select>
+          <div class="row">
+            <button class="btn" id="expPresetKeyBtn" style="font-size:11px;padding:4px 8px;" data-tip="Select common key fields (Id, Name, CreatedDate, LastModifiedDate, OwnerId).">Key</button>
+            <button class="btn" id="expPresetCreateBtn" style="font-size:11px;padding:4px 8px;" data-tip="Select only createable fields so the exported CSV can be re-imported cleanly.">Importable</button>
+            <button class="btn" id="expPresetCustomBtn" style="font-size:11px;padding:4px 8px;" data-tip="Select Id plus all custom (__c) fields on this object.">Custom</button>
+            <button class="btn" id="expPresetAllBtn" style="font-size:11px;padding:4px 8px;" data-tip="Select every query-safe field (excludes compound address/location/base64 fields).">All</button>
+            <button class="btn" id="expPresetNoneBtn" style="font-size:11px;padding:4px 8px;" data-tip="Reset selection to Id only.">Clear</button>
+          </div>
+          <input id="expFieldFilter" class="ctrl" placeholder="Filter fields...">
+          <div id="expFieldCount" style="font-size:11px;color:#57606a;">0 fields selected</div>
+          <div id="expFieldList" class="field-list">
+            <div style="color:#64748b;font-size:11px;padding:8px;">Select an SObject above to pick fields.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="step-title">2. Filter &amp; Export</div>
+          <div class="row">
+            <input id="expWhereInput" class="ctrl" style="flex:2;" placeholder="Optional WHERE (e.g. CreatedDate = THIS_MONTH)">
+            <input id="expOrderInput" class="ctrl" style="flex:1;" placeholder="ORDER BY (e.g. Name ASC)">
+            <input id="expLimitInput" class="ctrl" style="width:110px;" placeholder="LIMIT (blank=All)">
+          </div>
+          <div class="row">
+            <label style="font-size:12px;display:flex;align-items:center;gap:5px;" data-tip="Uses /queryAll to also export soft-deleted Recycle Bin and archived records.">
+              <input type="checkbox" id="expIncludeDeleted"> Include Deleted / Archived (queryAll)
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;gap:5px;" data-tip="Mask Email and Phone values (e.g. a***@domain.com, ******6949) for safe Sandbox seeding.">
+              <input type="checkbox" id="expMaskSensitiveChk"> Mask Emails &amp; Phones
+            </label>
+            <button id="expTemplateBtn" class="btn" style="margin-left:auto;" data-tip="Download a blank CSV with exact createable API headers (required fields first) ready for Data Import.">Download Blank Import Template CSV</button>
+          </div>
+          <textarea id="expSoqlPreview" class="code-box" rows="3" placeholder="SELECT Id FROM Account"></textarea>
+          <div class="row">
+            <button id="expPreviewBtn" class="btn" data-tip="Fetch up to 50 rows and preview them in the table without downloading a file.">Preview (50)</button>
+            <button id="expCsvBtn" class="btn primary" data-tip="Auto-paginate through ALL matching records and download as Excel-compatible UTF-8 CSV.">Export All to CSV (Excel)</button>
+            <button id="expJsonBtn" class="btn" data-tip="Auto-paginate through ALL matching records and download as JSON.">Export All to JSON</button>
+          </div>
+          <div class="prog-bg" id="expProgWrap" style="display:none;"><div class="prog-fill" id="expProgFill"></div></div>
+          <div id="expStatus" class="status-bar"></div>
+          <div id="expTableWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1C. DATA IMPORT -->
+    <section id="ws-import" class="tool-section">
+      <div class="prod-warn js-ws-prod-warn" id="impProdWarn">
+        PRODUCTION ORG DETECTED — Review mapping carefully before modifying Production data.
+        <label style="margin-left:10px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="impProdConfirmChk"> I confirm modifying Production
+        </label>
+      </div>
+      <div class="split-grid" style="grid-template-columns:360px 1fr;">
+        <div class="card" style="overflow-y:auto;">
+          <div class="step-title">1. Target &amp; File</div>
+          <input id="impObjFilter" class="ctrl" placeholder="Search target SObject...">
+          <select id="impObjSelect" class="ctrl"><option value="">Loading SObjects...</option></select>
+          <div class="row">
+            <select id="impOpSelect" class="ctrl" style="flex:1;" data-tip="Insert creates new records; Update modifies existing records by Id; Upsert matches by External ID; Delete removes records by Id.">
+              <option value="insert">Insert (Create New)</option>
+              <option value="update">Update (Match by Id)</option>
+              <option value="upsert">Upsert (Match by External ID)</option>
+              <option value="delete">Delete (by Id)</option>
+            </select>
+            <select id="impBatchSizeSelect" class="ctrl" style="width:110px;" data-tip="Number of records sent per REST Composite API call (200 saves the most API limits).">
+              <option value="200">Batch: 200</option>
+              <option value="100">Batch: 100</option>
+              <option value="50">Batch: 50</option>
+              <option value="10">Batch: 10</option>
+            </select>
+          </div>
+          <div id="impExtIdWrap" style="display:none;">
+            <select id="impExtIdSelect" class="ctrl" style="width:100%;" data-tip="External ID or unique lookup field used to match existing records during Upsert."><option value="">Select External ID field...</option></select>
+          </div>
+          <div class="row" style="font-size:11.5px;">
+            <label style="display:flex;align-items:center;gap:4px;" data-tip="If checked, any single row error rolls back the entire 200-record batch instead of partial saves."><input type="checkbox" id="impAllOrNone"> All or None (rollback batch on error)</label>
+            <label style="display:flex;align-items:center;gap:4px;" data-tip="When updating/upserting, empty CSV cells clear existing Salesforce field values to NULL instead of skipping them."><input type="checkbox" id="impNullBlanks"> Update blank cells as NULL</label>
+          </div>
+
+          <div id="impDropZone" class="drop-zone">
+            <div style="font-weight:700;color:#0176d3;">Drop CSV or JSON file here</div>
+            <div style="font-size:11px;color:#57606a;margin-top:3px;">or click to browse (.csv, .json)</div>
+            <input type="file" id="impFileInput" accept=".csv,.json,text/csv,application/json" style="display:none;">
+          </div>
+          <details>
+            <summary style="font-size:11.5px;font-weight:600;color:#57606a;cursor:pointer;">Or paste CSV / JSON text directly</summary>
+            <textarea id="impPasteBox" class="code-box" rows="4" style="margin-top:6px;" placeholder="Name,Industry&#10;Acme Corp,Technology"></textarea>
+            <button id="impParsePasteBtn" class="btn" style="margin-top:6px;width:100%;">Load Pasted Data</button>
+          </details>
+
+          <div id="impFileSummary" class="status-bar"></div>
+          <div class="row">
+            <button id="impBackupBtn" class="btn" style="display:none;flex:1;" data-tip="Export current values of all target IDs to a CSV backup file BEFORE running Update or Delete.">Backup Existing Records (CSV)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <div class="step-title">2. Field Mapping &amp; Validation</div>
+            <div class="row">
+              <button id="impAutoMapBtn" class="btn" data-tip="Automatically match CSV headers to Salesforce API names or Field Labels.">Auto-Map Fields</button>
+              <button id="impValidateBtn" class="btn" data-tip="Dry-run check for missing required fields, invalid IDs, picklists, dates, and numbers before sending to Salesforce.">Validate Data</button>
+              <button id="impRunBtn" class="btn primary" data-tip="Validate and execute the batch import against Salesforce.">Start Import</button>
+            </div>
+          </div>
+          <div id="impValidationStatus" class="status-bar"></div>
+          <div class="prog-bg" id="impProgWrap" style="display:none;"><div class="prog-fill" id="impProgFill"></div></div>
+
+          <div class="row" style="gap:6px;">
+            <button class="btn primary" data-imp-view="mapping">Field Mapping</button>
+            <button class="btn" data-imp-view="preview">Data Preview</button>
+            <button class="btn" data-imp-view="results">Import Results</button>
+            <button id="impDownloadResultsBtn" class="btn" style="margin-left:auto;display:none;">Download Results CSV</button>
+            <button id="impDownloadFailedBtn" class="btn danger" style="display:none;">Download Failed Rows</button>
+          </div>
+
+          <div id="impMappingWrap" class="table-wrap"></div>
+          <div id="impPreviewWrap" class="table-wrap" style="display:none;"></div>
+          <div id="impResultsWrap" class="table-wrap" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXECUTE ANONYMOUS -->
+    <section id="ws-anon" class="tool-section">
+      <div class="prod-warn js-ws-prod-warn">WARNING: Connected to a PRODUCTION org. Be careful executing DML or Apex!</div>
+      <div class="card" style="flex:1;">
+        <div class="row">
+          <button id="wsRunAnonBtn" class="btn primary">Execute Anonymous Apex</button>
+          <label style="font-size:12px;display:flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="wsAnonLogChk" checked> Capture &amp; Show Debug Log
+          </label>
+        </div>
+        <textarea id="wsAnonInput" class="code-box" rows="10">System.debug('Hello from SF Developer Workbench: ' + UserInfo.getUserName());</textarea>
+        <div id="wsAnonStatus" class="status-bar"></div>
+        <pre id="wsAnonOutput" class="pre-box">Execution output will appear here...</pre>
+      </div>
+    </section>
+
+    <!-- 3. DEBUG LOGS -->
+    <section id="ws-logs" class="tool-section">
+      <div class="split-grid" style="grid-template-columns:360px 1fr;">
+        <div class="card">
+          <div class="row">
+            <button id="wsEnableTfBtn" class="btn primary">Enable My TraceFlag (30m)</button>
+            <button id="wsRefreshLogsBtn" class="btn">Refresh</button>
+            <button id="wsClearLogsBtn" class="btn danger">Clear</button>
+          </div>
+          <div id="wsTfInfo" style="font-size:11px;color:#57606a;"></div>
+          <div id="wsLogsStatus" class="status-bar"></div>
+          <div id="wsLogsList" class="field-list"></div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <button class="btn primary" data-ws-log-filter="all">All</button>
+            <button class="btn" data-ws-log-filter="debug">USER_DEBUG</button>
+            <button class="btn" data-ws-log-filter="err">Exceptions</button>
+            <button class="btn" data-ws-log-filter="soql">SOQL / Limits</button>
+            <input id="wsLogSearch" class="ctrl" style="flex:1;" placeholder="Search log lines...">
+          </div>
+          <pre id="wsLogBodyPre" class="pre-box">Click any ApexLog on the left to inspect its body...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. REST EXPLORER -->
+    <section id="ws-rest" class="tool-section">
+      <div class="prod-warn js-ws-prod-warn">WARNING: Connected to a PRODUCTION org. Double check POST/PATCH/DELETE calls.</div>
+      <div class="card" style="flex:1;">
+        <div class="row">
+          <select id="wsRestPreset" class="ctrl" style="min-width:220px;">
+            <option value="">Quick endpoint presets...</option>
+            <option value="/services/data/v59.0/limits">Org Limits (/limits)</option>
+            <option value="/services/data/v59.0/sobjects">All SObjects (/sobjects)</option>
+            <option value="/services/data/v59.0/chatter/users/me">Current User (/chatter/users/me)</option>
+            <option value="/services/data/v59.0/tooling/sobjects">Tooling SObjects (/tooling/sobjects)</option>
+          </select>
+          <select id="wsRestMethod" class="ctrl" style="width:100px;">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+          <input id="wsRestEndpoint" class="ctrl" style="flex:1;" value="/services/data/v59.0/limits">
+          <button id="wsSendRestBtn" class="btn primary">Send</button>
+          <button id="wsCopyRestBtn" class="btn">Copy JSON</button>
+        </div>
+        <textarea id="wsRestBody" class="code-box" rows="4" placeholder='Optional JSON body for POST/PATCH'></textarea>
+        <div id="wsRestStatus" class="status-bar"></div>
+        <pre id="wsRestOutput" class="pre-box">Response will appear here...</pre>
+      </div>
+    </section>
+
+    <!-- 5. RECORD INSPECTOR -->
+    <section id="ws-record" class="tool-section">
+      <div class="card" style="flex:1;">
+        <div class="row">
+          <input id="wsRecordIdInput" class="ctrl" style="width:260px;" placeholder="Enter 15 or 18-char Record ID">
+          <button id="wsInspectRecordBtn" class="btn primary">Inspect All Fields</button>
+          <input id="wsRecordFieldFilter" class="ctrl" style="flex:1;" placeholder="Filter fields or values...">
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+            <input type="checkbox" id="wsRecordNonEmpty"> Non-empty only
+          </label>
+        </div>
+        <div id="wsRecordStatus" class="status-bar"></div>
+        <div id="wsRecordTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 6. APEX CODE & COVERAGE -->
+    <section id="ws-apex" class="tool-section">
+      <div class="split-grid" style="grid-template-columns:360px 1fr;">
+        <div class="card">
+          <div class="row">
+            <button class="btn primary" data-ws-apex-kind="classes">Classes</button>
+            <button class="btn" data-ws-apex-kind="triggers">Triggers</button>
+            <button id="wsRefreshApexBtn" class="btn" style="margin-left:auto;">Refresh</button>
+          </div>
+          <input id="wsApexFilter" class="ctrl" placeholder="Search class or trigger...">
+          <div id="wsApexStatus" class="status-bar"></div>
+          <div id="wsApexList" class="field-list"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong id="wsApexTitle">Select an Apex Class or Trigger</strong>
+            <button id="wsCopyApexBtn" class="btn">Copy Source</button>
+          </div>
+          <pre id="wsApexPre" class="pre-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. DEPLOYMENT & RELEASE HUB -->
+    <section id="ws-deploy" class="tool-section">
+      <div class="row">
+        <button class="btn primary" data-deploy-sub="monitor" data-tip="Track InProgress, Validated, Succeeded, and Failed DeployRequests + inspect exact component & test errors.">Live Deploy Monitor</button>
+        <button class="btn" data-deploy-sub="pkg" data-tip="Filter recently modified Apex, LWC, Flows, Objects, Fields, and PermSets to auto-generate package.xml & sf CLI commands.">package.xml &amp; CLI Builder</button>
+        <button class="btn" data-deploy-sub="diff" data-tip="Compare Apex Classes & Triggers side-by-side between two logged-in Salesforce orgs (e.g. Sandbox vs Prod).">Org-to-Org Diff</button>
+        <div class="row" style="margin-left:auto;">
+          <button class="btn" data-open-setup-path="/lightning/setup/DeployStatus/home" data-tip="Open Salesforce Setup Deployment Status page.">Setup: Deploy Status</button>
+          <button class="btn" data-open-setup-path="/lightning/setup/OutboundChangeSets/home" data-tip="Open Outbound Change Sets in Setup.">Outbound Change Sets</button>
+          <button class="btn" data-open-setup-path="/lightning/setup/InboundChangeSets/home" data-tip="Open Inbound Change Sets in Setup.">Inbound Change Sets</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: LIVE DEPLOY MONITOR -->
+      <div id="depSub-monitor" class="split-grid" style="grid-template-columns:440px 1fr;">
+        <div class="card">
+          <div class="row">
+            <button id="depRefreshBtn" class="btn primary" data-tip="Fetch the latest 30 DeployRequests via Tooling API.">Refresh</button>
+            <label style="font-size:12px;display:flex;align-items:center;gap:4px;" data-tip="Automatically poll Deployment Status every 5 seconds while watching a deployment.">
+              <input type="checkbox" id="depAutoPollChk"> Auto-Refresh (5s)
+            </label>
+          </div>
+          <div id="depMonitorStatus" class="status-bar"></div>
+          <div id="depRequestsList" class="field-list"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong id="depDetailTitle">Select a Deployment to inspect component &amp; test errors</strong>
+            <button id="depCancelActiveBtn" class="btn danger" style="display:none;" data-tip="Cancel this InProgress / Pending deployment via Metadata SOAP cancelDeploy.">Cancel Deploy</button>
+          </div>
+          <div id="depDetailBody" class="table-wrap" style="padding:10px;">
+            <div style="color:#64748b;">Click any deployment on the left to inspect exact <code>checkDeployStatus</code> component failures, test failures, and code coverage warnings.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: PACKAGE.XML & CLI BUILDER -->
+      <div id="depSub-pkg" class="split-grid" style="display:none;grid-template-columns:1fr 420px;">
+        <div class="card">
+          <div class="row">
+            <button id="pkgLoadInventoryBtn" class="btn primary" data-tip="Fetch Apex, Triggers, LWC, Aura, FlexiPages, Flows, PermSets, Custom Objects, Custom Fields, and Static Resources.">Load Org Metadata</button>
+            <select id="pkgTypeFilter" class="ctrl" style="width:165px;" data-tip="Filter metadata list by component type.">
+              <option value="ALL">All Types</option>
+              <option value="ApexClass">ApexClass</option>
+              <option value="ApexTrigger">ApexTrigger</option>
+              <option value="LightningComponentBundle">LWC</option>
+              <option value="AuraDefinitionBundle">Aura</option>
+              <option value="FlexiPage">FlexiPage</option>
+              <option value="Flow">Flow</option>
+              <option value="PermissionSet">PermissionSet</option>
+              <option value="CustomObject">CustomObject</option>
+              <option value="CustomField">CustomField</option>
+              <option value="StaticResource">StaticResource</option>
+            </select>
+            <select id="pkgDateFilter" class="ctrl" style="width:130px;" data-tip="Quickly find components modified in your current sprint.">
+              <option value="all">Any Time</option>
+              <option value="1">Modified Today</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+            </select>
+            <input id="pkgSearchInput" class="ctrl" style="flex:1;" placeholder="Search component or Modified By...">
+          </div>
+          <div class="row">
+            <button id="pkgSelectVisibleBtn" class="btn" data-tip="Check all currently filtered metadata items.">Select Visible</button>
+            <button id="pkgClearSelBtn" class="btn" data-tip="Uncheck all selected items.">Clear Selection</button>
+            <span id="pkgSelCount" class="badge blue" style="margin-left:auto;">0 selected</span>
+          </div>
+          <div id="pkgStatus" class="status-bar"></div>
+          <div id="pkgInventoryWrap" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:12px;">Generated package.xml &amp; SF CLI</strong>
+            <div class="row">
+              <button id="pkgCopyXmlBtn" class="btn" data-tip="Copy package.xml to clipboard.">Copy XML</button>
+              <button id="pkgDownloadXmlBtn" class="btn primary" data-tip="Download manifest/package.xml ready for VS Code or SF CLI.">Download</button>
+            </div>
+          </div>
+          <textarea id="pkgXmlOutput" class="code-box" style="flex:1;" readonly></textarea>
+          <div class="row">
+            <button id="pkgCopyRetrieveCliBtn" class="btn" style="flex:1;" data-tip="Copy 'sf project retrieve start -x package.xml' command.">Copy Retrieve CLI</button>
+            <button id="pkgCopyValidateCliBtn" class="btn" style="flex:1;" data-tip="Copy 'sf project deploy start -x package.xml --dry-run --test-level RunLocalTests' command.">Copy Dry-Run CLI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: ORG-TO-ORG DIFF -->
+      <div id="depSub-diff" class="card" style="display:none;flex:1;">
+        <div class="row">
+          <select id="diffOrgASelect" class="ctrl" style="min-width:210px;" data-tip="Source Org (e.g. Sandbox)."></select>
+          <span style="font-weight:700;">vs</span>
+          <select id="diffOrgBSelect" class="ctrl" style="min-width:210px;" data-tip="Target Org (e.g. Production / UAT)."></select>
+          <select id="diffTypeSelect" class="ctrl" style="width:140px;">
+            <option value="Class">ApexClass</option>
+            <option value="Trigger">ApexTrigger</option>
+            <option value="LWC">LWC Bundle</option>
+            <option value="Flow">Flow Metadata</option>
+          </select>
+          <button id="diffLoadNamesBtn" class="btn" data-tip="Load Apex class/trigger names from Source Org.">Load List</button>
+          <select id="diffItemSelect" class="ctrl" style="flex:1;min-width:180px;"><option value="">Select component...</option></select>
+          <button id="diffCompareBtn" class="btn primary" data-tip="Fetch code from both orgs and highlight line-by-line differences.">Compare</button>
+        </div>
+        <div id="diffStatus" class="status-bar"></div>
+        <div id="diffOutputWrap" class="table-wrap" style="padding:8px;">
+          <div style="color:#64748b;padding:12px;">Open two Salesforce org tabs (e.g. Sandbox &amp; Production), click <b>Load List</b>, pick an Apex Class or Trigger, and click <b>Compare</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7B. CODE EDITOR & LOCAL BACKUP STUDIO -->
+    <section id="ws-editor" class="tool-section">
+      <div class="prod-warn js-ws-prod-warn">
+        PRODUCTION ORG DETECTED — Deploying code directly to Production is locked unless confirmed.
+        <label style="margin-left:10px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="edProdConfirmChk"> Allow Production Save
+        </label>
+      </div>
+      <div class="split-grid" style="grid-template-columns:340px 1fr;">
+        <div class="card">
+          <div class="row">
+            <button class="btn primary" data-ed-source="org" style="flex:1;" data-tip="Browse Apex Classes, Triggers, LWC & Aura bundles in the active org.">Org Files</button>
+            <button class="btn" data-ed-source="snapshots" style="flex:1;" data-tip="View local timestamped backup snapshots saved in Chrome storage.">Local Backups</button>
+          </div>
+          <div id="edOrgPane" style="display:flex;flex-direction:column;gap:7px;flex:1;overflow:hidden;">
+            <div class="row">
+              <select id="edTypeFilter" class="ctrl" style="flex:1;">
+                <option value="ApexClass">Apex Classes</option>
+                <option value="ApexTrigger">Apex Triggers</option>
+                <option value="LWC">LWC Components</option>
+                <option value="Aura">Aura Bundles</option>
+              </select>
+              <button id="edNewCompBtn" class="btn primary" data-tip="Create a brand-new Apex Class, Trigger, LWC, or Aura Bundle directly in your org.">+ New</button>
+              <button id="edRefreshListBtn" class="btn" data-tip="Reload code list from active org.">Refresh</button>
+            </div>
+            <input id="edSearchInput" class="ctrl" placeholder="Search Apex / LWC / Aura...">
+            <div id="edTreeList" class="field-list"></div>
+          </div>
+          <div id="edSnapshotsPane" style="display:none;flex-direction:column;gap:7px;flex:1;overflow:hidden;">
+            <div class="row">
+              <input id="edSnapSearch" class="ctrl" style="flex:1;" placeholder="Search saved snapshots...">
+              <button id="edClearSnapsBtn" class="btn danger" style="padding:5px 8px;" data-tip="Clear all saved local backup snapshots.">Clear</button>
+            </div>
+            <div id="edSnapshotsList" class="field-list"></div>
+          </div>
+          <div style="border-top:1px solid #d0d7de;padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+            <button id="edRetrieveZipBtn" class="btn primary" data-tip="Retrieve Apex, Triggers, LWC, Aura & VF Pages + package.xml and download a local SFDX .zip backup!">Retrieve &amp; Download Full .zip Backup</button>
+            <button id="edOpenLocalBtn" class="btn" data-tip="Open any local .cls, .trigger, .js, .html, .css, or .xml file in this editor.">Open Local File (.cls/.js/.html)</button>
+            <input type="file" id="edLocalFileInput" accept=".cls,.trigger,.js,.html,.css,.xml,.cmp,.page,.txt,.json" style="display:none;">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <div class="row">
+              <button id="edToggleTreeBtn" class="btn" style="padding:4px 8px;" data-tip="Show or hide left file tree (Ctrl+B / Cmd+B).">◀ Tree</button>
+              <strong id="edActiveFileTitle" style="font-family:monospace;font-size:13px;">No file opened</strong>
+              <span id="edDirtyBadge" class="badge" style="display:none;background:#fff8c5;color:#7d4e00;">Unsaved</span>
+            </div>
+            <div class="row">
+              <input id="edFindInput" class="ctrl" style="width:125px;padding:5px 8px;" placeholder="Find...">
+              <button id="edFindNextBtn" class="btn" style="padding:5px 8px;">Find</button>
+              <input id="edReplaceInput" class="ctrl" style="width:125px;padding:5px 8px;" placeholder="Replace...">
+              <button id="edReplaceOneBtn" class="btn" style="padding:5px 8px;" data-tip="Replace current match.">Replace</button>
+              <button id="edReplaceAllBtn" class="btn" style="padding:5px 8px;" data-tip="Replace all occurrences in file.">All</button>
+              <button id="edFormatBtn" class="btn" style="padding:5px 9px;" data-tip="Auto-indent & clean up spacing/braces in the active file (Shift+Alt+F).">Format</button>
+              <label style="font-size:11.5px;display:flex;align-items:center;gap:3px;">
+                <input type="checkbox" id="edWrapChk"> Wrap
+              </label>
+              <button id="edPopOutBtn" class="btn" style="padding:5px 8px;" data-tip="Open this Code Editor in a separate floating IDE window.">Pop Out IDE</button>
+            </div>
+          </div>
+
+          <div id="edTabsBar" class="ed-tabs-bar">
+            <span style="font-size:11px;color:#64748b;">Click any bundle on the left to expand files, or click <b>...</b> for New JS / CSS / HTML &amp; Download.</span>
+          </div>
+
+          <div class="ed-wrap">
+            <div id="edGutter" class="ed-gutter">1</div>
+            <div class="ed-stage">
+              <pre id="edHighlight" class="ed-highlight" aria-hidden="true"></pre>
+              <textarea id="edTextarea" class="ed-textarea" spellcheck="false" placeholder="Select an Apex Class, Trigger, LWC/Aura file, or open a local file to edit, diff, and back up..."></textarea>
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="edSaveSnapBtn" class="btn" data-tip="Save a timestamped local backup snapshot in Chrome so you can restore anytime.">Save Local Snapshot</button>
+            <button id="edDownloadFileBtn" class="btn" data-tip="Download the current editor file directly to your computer.">Download File</button>
+            <button id="edDiffOrigBtn" class="btn" data-tip="Compare your current editor changes line-by-line against the original org version.">Diff Changes</button>
+            <button id="edAnalyzeBtn" class="btn" data-tip="Run Apex/LWC static analyzer (checks SOQL/DML in loops, hardcoded IDs, SeeAllData, System.debug).">Analyze Code</button>
+            <button id="edRunTestBtn" class="btn" style="display:none;" data-tip="Run this @isTest Apex Class via Tooling API and view Pass/Fail results.">Run Test</button>
+            <span id="edCursorStatus" style="font-size:11px;color:#57606a;font-family:monospace;margin-left:auto;">Ln 1, Col 1</span>
+            <button id="edSaveOrgBtn" class="btn primary" data-tip="Auto-saves a local backup first, then compiles/saves to your Salesforce org via Tooling API.">Save &amp; Deploy to Org</button>
+          </div>
+          <div id="edStatus" class="status-bar"></div>
+          <div id="edDiffModalBox" class="table-wrap" style="display:none;max-height:170px;padding:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7C. FULL-TAB ORG SWITCHER -->
+    <section id="ws-orgs" class="tool-section">
+      <div class="card" style="flex:1;">
+        <div class="row">
+          <input id="wsOrgsSearchInput" class="ctrl" style="flex:1;" placeholder="Search saved orgs by name, alias, username, or URL...">
+          <button class="btn primary" data-ws-org-filter="all">All</button>
+          <button class="btn" data-ws-org-filter="pinned">★ Pinned</button>
+          <button class="btn" data-ws-org-filter="prod">Prod</button>
+          <button class="btn" data-ws-org-filter="sandbox">Sandbox</button>
+          <button class="btn" data-ws-org-filter="dev">Dev</button>
+          <button id="wsOrgsExportBtn" class="btn" data-tip="Export saved orgs JSON backup.">Export JSON</button>
+          <button id="wsOrgsImportBtn" class="btn" data-tip="Import saved orgs JSON backup.">Import JSON</button>
+          <input type="file" id="wsOrgsImportInput" accept=".json,application/json" style="display:none;">
+        </div>
+        <div id="wsOrgsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;overflow-y:auto;padding:2px;"></div>
+      </div>
+    </section>
+
+    <!-- 7D. SCHEMA DICTIONARY & OBJECT EXTRAS -->
+    <section id="ws-schema" class="tool-section">
+      <div class="card" style="flex:1;">
+        <div class="row">
+          <input id="schObjFilter" class="ctrl" style="width:210px;" placeholder="Filter SObjects...">
+          <select id="schObjSelect" class="ctrl" style="min-width:250px;"><option value="">Select SObject...</option></select>
+          <select id="schFieldKindFilter" class="ctrl" style="width:155px;" data-tip="Filter fields by category.">
+            <option value="all">All Fields</option>
+            <option value="custom">Custom (__c)</option>
+            <option value="required">Required on Create</option>
+            <option value="external">External ID / Lookup</option>
+            <option value="formula">Formula / Calculated</option>
+          </select>
+          <input id="schSearchInput" class="ctrl" style="flex:1;" placeholder="Search field API name, label, or type...">
+          <button id="schExportCsvBtn" class="btn primary" data-tip="Download complete Schema Dictionary CSV for team documentation.">Export Schema CSV</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button class="btn primary" data-sch-tab="fields">Fields (<span id="schCountFields">0</span>)</button>
+          <button class="btn" data-sch-tab="vr">Validation Rules (<span id="schCountVr">0</span>)</button>
+          <button class="btn" data-sch-tab="trg">Triggers (<span id="schCountTrg">0</span>)</button>
+          <button class="btn" data-sch-tab="rt">Record Types (<span id="schCountRt">0</span>)</button>
+        </div>
+        <div id="schStatus" class="status-bar"></div>
+        <div id="schContentWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 7E. SECURITY & AUDIT CENTER -->
+    <section id="ws-audit" class="tool-section">
+      <div class="row">
+        <button class="btn primary" data-audit-sub="trail" data-tip="Inspect recent Setup configuration changes by user, section, and action.">Setup Audit Trail</button>
+        <button class="btn" data-audit-sub="who" data-tip="Find every Profile & Permission Set that grants access to an Object, Field, or Apex Class.">Who Has Access?</button>
+        <button class="btn" data-audit-sub="compare" data-tip="Compare two Profiles or Permission Sets side-by-side for Object CRUD differences.">Compare Profiles / PermSets</button>
+      </div>
+
+      <!-- AUDIT SUB A: SETUP AUDIT TRAIL -->
+      <div id="audSub-trail" class="card" style="flex:1;">
+        <div class="row">
+          <select id="audDaysSelect" class="ctrl" style="width:130px;">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+          </select>
+          <button id="audLoadTrailBtn" class="btn primary">Load Audit Trail</button>
+          <input id="audTrailSearch" class="ctrl" style="flex:1;" placeholder="Filter by user, section, action, or display...">
+          <button id="audExportTrailBtn" class="btn">Export CSV</button>
+        </div>
+        <div id="audTrailStatus" class="status-bar"></div>
+        <div id="audTrailTableWrap" class="table-wrap"></div>
+      </div>
+
+      <!-- AUDIT SUB B: WHO HAS ACCESS? -->
+      <div id="audSub-who" class="card" style="display:none;flex:1;">
+        <div class="row">
+          <select id="whoKindSelect" class="ctrl" style="width:140px;">
+            <option value="object">SObject Access</option>
+            <option value="field">Field Access (FLS)</option>
+            <option value="apex">Apex Class Access</option>
+          </select>
+          <input id="whoTargetInput" class="ctrl" style="flex:1;" placeholder="Enter SObject (e.g. Account) or ApexClass Name">
+          <input id="whoFieldInput" class="ctrl" style="flex:1;display:none;" placeholder="Field API Name (e.g. Phone or Account.Phone)">
+          <button id="whoCheckBtn" class="btn primary">Check Access</button>
+          <button id="whoExportBtn" class="btn">Export Matrix CSV</button>
+        </div>
+        <div id="whoStatus" class="status-bar"></div>
+        <div id="whoTableWrap" class="table-wrap"></div>
+      </div>
+
+      <!-- AUDIT SUB C: COMPARE PROFILES / PERMSETS -->
+      <div id="audSub-compare" class="card" style="display:none;flex:1;">
+        <div class="row">
+          <select id="cmpPermASelect" class="ctrl" style="flex:1;"><option value="">Loading Profiles &amp; PermSets...</option></select>
+          <strong>vs</strong>
+          <select id="cmpPermBSelect" class="ctrl" style="flex:1;"><option value="">Loading Profiles &amp; PermSets...</option></select>
+          <button id="cmpRunBtn" class="btn primary">Compare Permissions</button>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+            <input type="checkbox" id="cmpDiffOnlyChk" checked> Differences only
+          </label>
+        </div>
+        <div id="cmpStatus" class="status-bar"></div>
+        <div id="cmpTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 8. LIMITS & JOBS -->
+    <section id="ws-limits" class="tool-section">
+      <div class="card" style="flex:1;overflow:auto;">
+        <div class="row">
+          <button id="wsRefreshLimitsBtn" class="btn primary">Refresh Limits &amp; Jobs</button>
+        </div>
+        <div id="wsLimitsStatus" class="status-bar"></div>
+        <div id="wsLimitsContent" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Row JSON Inspector Modal -->
+  <div id="wsRowModalBackdrop" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;">
+        <strong id="wsRowModalTitle">Record Details</strong>
+        <div class="row">
+          <button id="wsRowModalCopyBtn" class="btn">Copy JSON</button>
+          <button id="wsRowModalCloseBtn" class="btn">Close</button>
+        </div>
+      </div>
+      <pre id="wsRowModalPre" class="pre-box" style="max-height:60vh;"></pre>
+    </div>
+  </div>
+
+  <!-- Save & Deploy Confirmation Modal -->
+  <div id="edConfirmModalBackdrop" class="modal-backdrop">
+    <div class="modal-box" style="width:min(540px,92vw);gap:10px;">
+      <div class="row" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="font-size:14px;">Are you sure you want to Save &amp; Deploy?</strong>
+          <span id="edConfirmEnvBadge" class="env-pill">ORG</span>
+        </div>
+        <button id="edConfirmCloseBtn" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div id="edConfirmMeta" style="font-size:12px;line-height:1.5;"></div>
+      <div id="edConfirmDiffBox" class="table-wrap" style="max-height:190px;padding:6px;display:none;"></div>
+      <div style="font-size:11px;color:#64748b;">
+        A local backup snapshot of the previous org version is saved automatically before deploying.
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:2px;">
+        <button id="edConfirmCancelBtn" class="btn">Cancel</button>
+        <button id="edConfirmProceedBtn" class="btn primary">Yes, Save &amp; Deploy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Component Modal (ApexClass / Trigger / LWC / Aura) -->
+  <div id="edNewCompModalBackdrop" class="modal-backdrop">
+    <div class="modal-box" style="width:min(460px,92vw);gap:10px;">
+      <div class="row" style="justify-content:space-between;">
+        <strong style="font-size:14px;">Create New Org Component</strong>
+        <button id="edNewCompCloseBtn" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label style="font-size:12px;font-weight:600;">
+          Component Type
+          <select id="edNewCompKindSelect" class="ctrl" style="width:100%;margin-top:4px;">
+            <option value="ApexClass">Apex Class (.cls)</option>
+            <option value="ApexTrigger">Apex Trigger (.trigger)</option>
+            <option value="LWC">Lightning Web Component (LWC)</option>
+            <option value="Aura">Aura Component Bundle</option>
+          </select>
+        </label>
+        <label style="font-size:12px;font-weight:600;">
+          API Name
+          <input id="edNewCompNameInput" class="ctrl" style="width:100%;margin-top:4px;" placeholder="e.g. AccountService or accountCard">
+        </label>
+        <label id="edNewCompObjWrap" style="font-size:12px;font-weight:600;display:none;">
+          Target SObject API Name
+          <input id="edNewCompObjInput" class="ctrl" style="width:100%;margin-top:4px;" value="Account" placeholder="e.g. Account, Contact, Custom__c">
+        </label>
+        <label id="edNewCompTestWrap" style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="edNewCompTestChk"> Generate as <code>@isTest</code> Apex Class
+        </label>
+      </div>
+      <div id="edNewCompStatus" class="status-bar" style="margin:0;"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:2px;">
+        <button id="edNewCompCancelBtn" class="btn">Cancel</button>
+        <button id="edNewCompCreateBtn" class="btn primary">Create in Org</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating ID Action Menu (Show all data / Query Record / View in SF / Copy Id) -->
+  <div id="wsIdActionMenu" class="id-action-menu">
+    <div class="id-action-item" data-id-act="show">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="11" cy="11" r="4"/><path d="M16 16l-2.2-2.2"/></svg>
+      <span>Show all data</span>
+    </div>
+    <div class="id-action-item" data-id-act="query">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57606a" stroke-width="2.1"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="11" cy="12" r="3"/><path d="M15 16l-1.8-1.8"/></svg>
+      <span>Query Record</span>
+    </div>
+    <div class="id-action-item" data-id-act="open">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#0176d3"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+      <span>View in Salesforce</span>
+    </div>
+    <div class="id-action-item" data-id-act="copy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57606a" stroke-width="2.1"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copy Id</span>
+    </div>
+  </div>
+
+  <!-- Floating Three-Dot (...) Context Menu for Bundles & Files -->
+  <div id="wsTreeMenu" class="id-action-menu"></div>
+
+  <!-- Instant Hover Tooltip & Toast -->
+  <div id="wsHoverTip" class="hover-tip"></div>
+  <div id="wsToast" class="ws-toast"></div>
+
+  <script src="dev-workspace.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "SF Admin Toolkit",
+  "version": "1.5",
+  "description": "All-in-one Salesforce Admin, SLDS, SOQL, Data, Code Editor & Deployment Toolkit",
+  "permissions": [
+    "cookies",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "storage",
+    "sidePanel",
+    "alarms"
+  ],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "host_permissions": [
+    "https://*.salesforce.com/*",
+    "https://*.force.com/*",
+    "https://*.salesforce-setup.com/*",
+    "https://*.my.salesforce-setup.com/*",
+    "https://*.my.salesforce.com/*",
+    "https://*.sandbox.my.salesforce.com/*",
+    "https://*.lightning.force.com/*",
+    "https://*.sandbox.lightning.force.com/*",
+    "https://*.my.site.com/*",
+    "https://*.site.com/*",
+    "https://*.salesforce-sites.com/*",
+    "https://*.visualforce.com/*",
+    "https://*.vf.force.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "salesforce.png",
+    "32": "salesforce.png",
+    "48": "salesforce.png",
+    "128": "salesforce.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "salesforce.png",
+      "32": "salesforce.png",
+      "48": "salesforce.png",
+      "128": "salesforce.png"
+    }
+  },
+  "commands": {
+    "open-code-editor": {
+      "suggested_key": {
+        "default": "Alt+Shift+E",
+        "mac": "Alt+Shift+E"
+      },
+      "description": "Open SF Admin Toolkit Code Editor"
+    }
+  }
+}
